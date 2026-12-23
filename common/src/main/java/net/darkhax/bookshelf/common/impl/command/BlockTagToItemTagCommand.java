@@ -30,7 +30,7 @@ public class BlockTagToItemTagCommand {
         final LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("block_to_item_tag").requires(PermissionLevel.GAMEMASTER);
         root.then(Commands.argument("block_tag", TagArgument.arg(context, Registries.BLOCK)).executes(ctx -> {
             final TagKey<Block> result = TagArgument.get("block_tag", ctx, Registries.BLOCK);
-            final HolderSet.Named<Block> tag = BuiltInRegistries.BLOCK.getTag(result).orElseThrow();
+            final HolderSet.Named<Block> tag = BuiltInRegistries.BLOCK.get(result).orElseThrow();
             final Set<BlockItem> items = new HashSet<>();
             for (Item item : BuiltInRegistries.ITEM) {
                 if (item instanceof BlockItem blockItem && tag.contains(blockItem.getBlock().builtInRegistryHolder())) {
