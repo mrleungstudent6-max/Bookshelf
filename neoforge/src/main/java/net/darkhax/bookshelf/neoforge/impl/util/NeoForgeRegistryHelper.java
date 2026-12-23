@@ -103,9 +103,8 @@ public final class NeoForgeRegistryHelper {
         this.adaptRegistry(event, Registries.ATTRIBUTE, this.content::defineAttributes);
         this.adaptRegistry(event, Registries.MOB_EFFECT, this.content::defineMobEffects);
         this.adaptRegistry(event, Registries.TRIGGER_TYPE, this.content::defineCriteriaTriggers);
-        this.adaptRegistry(event, Registries.ITEM_SUB_PREDICATE_TYPE, this.content::defineItemSubPredicates);
+        this.adaptRegistry(event, Registries.DATA_COMPONENT_PREDICATE_TYPE, this.content::defineDataComponentPredicates);
         this.adaptRegistry(event, Registries.ENTITY_TYPE, this.content::defineEntities);
-        this.adaptRegistry(event, Registries.CAT_VARIANT, this.content::defineCatVariants);
         this.adaptRegistry(event, Registries.POTION, this.content::definePotions);
         this.adaptRegistry(event, Registries.DECORATED_POT_PATTERN, this.content::definePotPatterns, PotPatternAdapter::new);
         this.adaptRegistry(event, Registries.DATA_COMPONENT_TYPE, this.content::defineItemComponents);

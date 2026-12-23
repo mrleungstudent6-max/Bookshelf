@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -15,14 +14,14 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
+import java.util.Set;
 import java.util.function.BiFunction;
 
 public class NeoForgeGameplayHelper implements IGameplayHelper {
 
     @Override
     public ItemStack getCraftingRemainder(ItemStack input) {
-        final Item item = input.getItem();
-        return item.hasCraftingRemainingItem(input) ? item.getCraftingRemainingItem(input) : ItemStack.EMPTY;
+        return input.getCraftingRemainder();
     }
 
     @Override
@@ -32,9 +31,8 @@ public class NeoForgeGameplayHelper implements IGameplayHelper {
     }
 
     @Override
-    public <T extends BlockEntity> BlockEntityType.Builder<T> blockEntityBuilder(BiFunction<BlockPos, BlockState, T> factory, Block... validBlocks) {
-        BlockEntityType.BlockEntitySupplier<T> supplier = factory::apply;
-        return BlockEntityType.Builder.of(supplier, validBlocks);
+    public <T extends BlockEntity> BlockEntityType<T> blockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... validBlocks) {
+        return new BlockEntityType<>(factory::apply, Set.of(validBlocks));
     }
 
     @Override
