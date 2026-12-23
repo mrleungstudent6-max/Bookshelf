@@ -117,7 +117,7 @@ public class BookshelfContent implements ContentProvider {
         registry.registryFunc().accept(LootPoolEntries.ALTERNATIVES, LootPoolEntryDescriptions.COMPOSITE);
         registry.registryFunc().accept(LootPoolEntries.SEQUENCE, LootPoolEntryDescriptions.COMPOSITE);
         registry.registryFunc().accept(LootPoolEntries.GROUP, LootPoolEntryDescriptions.COMPOSITE);
-        registry.registryFunc().accept(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE.get(Constants.id("item_stack")), LootPoolEntryDescriptions.ITEM_STACK);
+        registry.registryFunc().accept(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE.getValue(Constants.id("item_stack")), LootPoolEntryDescriptions.ITEM_STACK);
     }
 
     @Override

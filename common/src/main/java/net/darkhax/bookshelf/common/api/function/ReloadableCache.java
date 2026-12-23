@@ -2,12 +2,14 @@ package net.darkhax.bookshelf.common.api.function;
 
 import net.darkhax.bookshelf.common.impl.Constants;
 import net.darkhax.bookshelf.common.mixin.access.level.AccessorRecipeManager;
+import net.darkhax.bookshelf.common.mixin.access.level.AccessorRecipeMap;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.crafting.Recipe;
@@ -158,11 +160,12 @@ public class ReloadableCache<T> implements Function<Level, T> {
      * @return A cache of a registry value that will be reaquired when the game reloads.
      */
     public static <T> ReloadableCache<T> of(ResourceKey<? extends Registry<T>> registry, ResourceLocation id) {
-        return ReloadableCache.of(level -> level.registryAccess().registryOrThrow(registry).get(id));
+        return ReloadableCache.of(level -> level.registryAccess().lookupOrThrow(registry).getValue(id));
     }
 
     /**
-     * Creates a cache of recipe entries for a recipe type.
+     * Creates a cache of recipe entries for a recipe type. Minecraft no longer sends recipes to the client, so the
+     * result is always empty when the cache is used with a client level.
      *
      * @param type The type of recipe.
      * @param <T>  The type of the recipe.
@@ -172,16 +175,17 @@ public class ReloadableCache<T> implements Function<Level, T> {
     public static <T extends Recipe<?>> ReloadableCache<Map<ResourceLocation, RecipeHolder<T>>> of(RecipeType<T> type) {
         return ReloadableCache.of(level -> {
             final Map<ResourceLocation, RecipeHolder<T>> byId = new HashMap<>();
-            if (level.getRecipeManager() instanceof AccessorRecipeManager accessor) {
-                final Collection<RecipeHolder<?>> recipes = accessor.bookshelf$byTypeMap().get(type);
-                recipes.forEach(entry -> byId.put(entry.id(), (RecipeHolder<T>) entry));
+            if (level.recipeAccess() instanceof AccessorRecipeManager accessor) {
+                final Collection<RecipeHolder<?>> recipes = ((AccessorRecipeMap) accessor.bookshelf$getRecipes()).bookshelf$byType().get(type);
+                recipes.forEach(entry -> byId.put(entry.id().location(), (RecipeHolder<T>) entry));
             }
             return byId;
         });
     }
 
     /**
-     * Creates a cache of recipe entries for a recipe type.
+     * Creates a cache of recipe entries for a recipe type. Minecraft no longer sends recipes to the client, so the
+     * result is always empty when the cache is used with a client level.
      *
      * @param type The type of recipe.
      * @param <T>  The type of the recipe.
@@ -191,9 +195,9 @@ public class ReloadableCache<T> implements Function<Level, T> {
     public static <T extends Recipe<?>> ReloadableCache<Map<ResourceLocation, RecipeHolder<T>>> recipes(Supplier<RecipeType<T>> type) {
         return ReloadableCache.of(level -> {
             final Map<ResourceLocation, RecipeHolder<T>> byId = new HashMap<>();
-            if (level.getRecipeManager() instanceof AccessorRecipeManager accessor) {
-                final Collection<RecipeHolder<?>> recipes = accessor.bookshelf$byTypeMap().get(type.get());
-                recipes.forEach(entry -> byId.put(entry.id(), (RecipeHolder<T>) entry));
+            if (level.recipeAccess() instanceof AccessorRecipeManager accessor) {
+                final Collection<RecipeHolder<?>> recipes = ((AccessorRecipeMap) accessor.bookshelf$getRecipes()).bookshelf$byType().get(type.get());
+                recipes.forEach(entry -> byId.put(entry.id().location(), (RecipeHolder<T>) entry));
             }
             return byId;
         });
@@ -211,7 +215,7 @@ public class ReloadableCache<T> implements Function<Level, T> {
         }
         return ReloadableCache.of(level -> {
             try {
-                return EntityType.loadEntityRecursive(entityData, level, Function.identity());
+                return EntityType.loadEntityRecursive(entityData, level, EntitySpawnReason.LOAD, Function.identity());
             }
             catch (Exception e) {
                 throw new IllegalStateException("Encountered an error while constructing the target entity.", e);

@@ -39,9 +39,20 @@ public class GameRegistryAdapter<V> implements RegistryAdapter<ResourceKey<V>, V
 
     @Override
     public RegistryReference<ResourceKey<V>, V> add(String key, Supplier<V> value) {
-        final ResourceKey<V> resourceKey = ResourceKey.create(registryKey, ResourceLocation.fromNamespaceAndPath(this.context.namespace(), key));
+        final ResourceKey<V> resourceKey = this.key(key);
         this.registryFunc.accept(resourceKey, value);
         return RegistryReference.resource(resourceKey);
+    }
+
+    /**
+     * Creates a resource key for the registry being adapted using the current namespace. Blocks, items, and entity types
+     * must be given this key through their properties before they are constructed.
+     *
+     * @param key The path of the entry.
+     * @return A resource key for the entry.
+     */
+    public final ResourceKey<V> key(String key) {
+        return ResourceKey.create(this.registryKey, this.id(key));
     }
 
     /**

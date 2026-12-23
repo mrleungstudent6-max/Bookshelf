@@ -23,20 +23,20 @@ public class DebugContentProvider implements ContentProvider {
 
     @Override
     public void defineBlocks(BlockRegistryAdapter registry) {
-        registry.add("test_block", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)));
-        registry.addPlaceable("test_placeable", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK)));
+        registry.add("test_block", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).setId(registry.key("test_block"))));
+        registry.addPlaceable("test_placeable", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).setId(registry.key("test_placeable"))));
     }
 
     @Override
     public void defineItems(GameRegistryAdapter<Item> registry) {
-        registry.add("test_item", () -> new Item(new Item.Properties()));
+        registry.add("test_item", () -> new Item(new Item.Properties().setId(registry.key("test_item"))));
     }
 
     @Override
     public void defineCreativeTabs(CreativeModeTabAdapter registry) {
         registry.add("test_tab", Items.BOOKSHELF::getDefaultInstance, (params, output) -> {
             output.accept(Items.BOOKSHELF);
-            BuiltInRegistries.ITEM.keySet().stream().filter(id -> id.getNamespace().equalsIgnoreCase(Constants.MOD_ID)).forEach(id -> output.accept(BuiltInRegistries.ITEM.get(id)));
+            BuiltInRegistries.ITEM.keySet().stream().filter(id -> id.getNamespace().equalsIgnoreCase(Constants.MOD_ID)).forEach(id -> output.accept(BuiltInRegistries.ITEM.getValue(id)));
         });
     }
 
