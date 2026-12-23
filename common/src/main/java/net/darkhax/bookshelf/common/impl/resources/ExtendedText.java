@@ -19,7 +19,7 @@ public class ExtendedText {
     private ExtendedText() {
 
         this.register("java.version", () -> getProperty("java.version"));
-        this.register("minecraft.version", DetectedVersion.BUILT_IN::getName);
+        this.register("minecraft.version", DetectedVersion.BUILT_IN::name);
         this.register("loader.name", Services.PLATFORM::getName);
         this.register("player.name", () -> Minecraft.getInstance().getUser().getName());
 

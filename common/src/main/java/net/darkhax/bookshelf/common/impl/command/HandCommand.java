@@ -14,7 +14,7 @@ import net.darkhax.bookshelf.common.impl.Constants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -32,9 +32,9 @@ import java.util.function.Function;
 
 public enum HandCommand implements IEnumCommand {
 
-    ID((stack, level) -> TextHelper.copyText(Objects.requireNonNull(level.registryAccess().registryOrThrow(Registries.ITEM).getKey(stack.getItem())).toString())),
+    ID((stack, level) -> TextHelper.copyText(Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(stack.getItem())).toString())),
     STRING((stack, level) -> TextHelper.copyText(stack.toString())),
-    INGREDIENT(json(MapCodecs.INGREDIENT.get(), (stack, level) -> Ingredient.of(stack))),
+    INGREDIENT(json(MapCodecs.INGREDIENT.get(), (stack, level) -> Ingredient.of(stack.getItem()))),
     STACK_JSON(json(MapCodecs.ITEM_STACK.get(), (stack, level) -> stack)),
     STACK_NBT(nbt(MapCodecs.ITEM_STACK.get(), (stack, level) -> stack)),
     COMPONENTS((stack, level) -> {
