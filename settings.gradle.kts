@@ -8,7 +8,11 @@ pluginManagement {
             name = "Fabric"
             url = uri("https://maven.fabricmc.net/")
         }
+        maven {
+            name = "Forge"
+            url = uri("https://maven.minecraftforge.net/")
+        }
     }
 }
 
-include("common", "neoforge", "fabric")
+include("common", "neoforge", "fabric", "forge")

@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Bookshelf resources",
+    "min_format": 97,
+    "max_format": [121, 0]
+  }
+}
