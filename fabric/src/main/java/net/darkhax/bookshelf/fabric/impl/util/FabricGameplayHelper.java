@@ -2,6 +2,7 @@ package net.darkhax.bookshelf.fabric.impl.util;
 
 import net.darkhax.bookshelf.common.api.util.IGameplayHelper;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -46,9 +47,8 @@ public class FabricGameplayHelper implements IGameplayHelper {
     }
 
     @Override
-    public <T extends BlockEntity> BlockEntityType.Builder<T> blockEntityBuilder(BiFunction<BlockPos, BlockState, T> factory, Block... validBlocks) {
-        BlockEntityType.BlockEntitySupplier<T> supplier = factory::apply;
-        return BlockEntityType.Builder.of(supplier, validBlocks);
+    public <T extends BlockEntity> BlockEntityType<T> blockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... validBlocks) {
+        return FabricBlockEntityTypeBuilder.<T>create(factory::apply, validBlocks).build();
     }
 
     @Override

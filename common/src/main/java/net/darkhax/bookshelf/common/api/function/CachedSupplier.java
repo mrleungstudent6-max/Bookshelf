@@ -130,12 +130,12 @@ public class CachedSupplier<T> implements Supplier<T> {
     @SuppressWarnings("unchecked")
     public static <T> CachedSupplier<T> of(ResourceKey<T> key) {
         return CachedSupplier.cache(() -> {
-            final Registry<?> registry = BuiltInRegistries.REGISTRY.get(key.registry());
+            final Registry<?> registry = BuiltInRegistries.REGISTRY.getValue(key.registry());
             if (registry == null) {
                 Constants.LOG.error("Registry {} could not be found!", key.registry());
                 throw new IllegalStateException("Registry with name " + key.registry() + " was not found!");
             }
-            return ((Registry<T>) registry).getOrThrow(key);
+            return ((Registry<T>) registry).getValueOrThrow(key);
         });
     }
     
@@ -144,6 +144,6 @@ public class CachedSupplier<T> implements Supplier<T> {
     }
 
     public static <T> CachedSupplier<T> of(Registry<T> registry, ResourceLocation id) {
-        return CachedSupplier.cache(() -> registry.get(id));
+        return CachedSupplier.cache(() -> registry.getValue(id));
     }
 }
