@@ -12,6 +12,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -118,7 +119,7 @@ public class TextHelper {
      * @return A component instance with the hover event applied.
      */
     public static MutableComponent withHover(Component base, Component hover) {
-        return withHover(base, new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover));
+        return withHover(base, new HoverEvent.ShowText(hover));
     }
 
     /**
@@ -140,7 +141,7 @@ public class TextHelper {
      * @return A component instance with the hover event applied.
      */
     public static MutableComponent withHover(Component base, ItemStack hover) {
-        return withHover(base, new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(hover)));
+        return withHover(base, new HoverEvent.ShowItem(hover));
     }
 
     /**
@@ -165,7 +166,7 @@ public class TextHelper {
         if (entity instanceof AccessorEntity access) {
             return access.bookshelf$createHoverEvent();
         }
-        return new HoverEvent(HoverEvent.Action.SHOW_ENTITY, new HoverEvent.EntityTooltipInfo(entity.getType(), entity.getUUID(), entity.getName()));
+        return new HoverEvent.ShowEntity(new HoverEvent.EntityTooltipInfo(entity.getType(), entity.getUUID(), entity.getName()));
     }
 
     /**
@@ -191,7 +192,7 @@ public class TextHelper {
             return text;
         }
         final MutableComponent modified = mutable(text);
-        modified.withStyle(style -> style.withFont(font));
+        modified.withStyle(style -> style.withFont(new FontDescription.Resource(font)));
         modified.getSiblings().forEach(sib -> applyFont(sib, font));
         return modified;
     }
@@ -301,7 +302,7 @@ public class TextHelper {
      * @return A text component that will copy the text when the player clicks on it.
      */
     public static MutableComponent setCopyText(MutableComponent component, String copy) {
-        return component.withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, copy)));
+        return component.withStyle(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(copy)));
     }
 
     /**

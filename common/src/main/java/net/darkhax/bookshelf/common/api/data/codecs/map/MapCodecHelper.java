@@ -3,8 +3,8 @@ package net.darkhax.bookshelf.common.api.data.codecs.map;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.util.random.SimpleWeightedRandomList;
-import net.minecraft.util.random.WeightedEntry;
+import net.minecraft.util.random.Weighted;
+import net.minecraft.util.random.WeightedList;
 
 import java.lang.reflect.Array;
 import java.util.List;
@@ -299,9 +299,9 @@ public class MapCodecHelper<T> {
      *
      * @return A Codec that can read and write a weighted entry.
      */
-    public Codec<WeightedEntry.Wrapper<T>> getWeighted() {
+    public Codec<Weighted<T>> getWeighted() {
 
-        return WeightedEntry.Wrapper.codec(this.get());
+        return Weighted.codec(this.get());
     }
 
     /**
@@ -312,9 +312,9 @@ public class MapCodecHelper<T> {
      * @param <O>       The type of the RecordCodecBuilder.
      * @return A RecordCodecBuilder that represents a field for a weighted entry.
      */
-    public <O> RecordCodecBuilder<O, WeightedEntry.Wrapper<T>> getWeighted(String fieldName, Function<O, WeightedEntry.Wrapper<T>> getter) {
+    public <O> RecordCodecBuilder<O, Weighted<T>> getWeighted(String fieldName, Function<O, Weighted<T>> getter) {
 
-        return WeightedEntry.Wrapper.codec(this.get()).fieldOf(fieldName).forGetter(getter);
+        return Weighted.codec(this.get()).fieldOf(fieldName).forGetter(getter);
     }
 
     /**
@@ -322,9 +322,9 @@ public class MapCodecHelper<T> {
      *
      * @return A Codec that can read and write a weighted list.
      */
-    public Codec<SimpleWeightedRandomList<T>> getWeightedList() {
+    public Codec<WeightedList<T>> getWeightedList() {
 
-        return SimpleWeightedRandomList.wrappedCodec(this.get());
+        return WeightedList.codec(this.get());
     }
 
     /**
@@ -335,7 +335,7 @@ public class MapCodecHelper<T> {
      * @param <O>       The type of the RecordCodecBuilder.
      * @return A RecordCodecBuilder that represents a field for a weighted list.
      */
-    public <O> RecordCodecBuilder<O, SimpleWeightedRandomList<T>> getWeightedList(String fieldName, Function<O, SimpleWeightedRandomList<T>> getter) {
+    public <O> RecordCodecBuilder<O, WeightedList<T>> getWeightedList(String fieldName, Function<O, WeightedList<T>> getter) {
 
         return this.getWeightedList().fieldOf(fieldName).forGetter(getter);
     }

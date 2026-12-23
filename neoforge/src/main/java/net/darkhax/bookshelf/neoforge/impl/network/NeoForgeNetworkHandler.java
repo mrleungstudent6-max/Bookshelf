@@ -34,7 +34,7 @@ public class NeoForgeNetworkHandler implements INetworkHandler {
         for (String namespace : PACKETS_BY_NAMESPACE.keySet()) {
             final PayloadRegistrar registrar = event.registrar(namespace).optional();
             for (IPacket packet : PACKETS_BY_NAMESPACE.get(namespace)) {
-                final IPayloadHandler handler = (payload, ctx) -> packet.handle(ctx.player() instanceof ServerPlayer serverPlayer ? serverPlayer : null, !ctx.player().level().isClientSide, payload);
+                final IPayloadHandler handler = (payload, ctx) -> packet.handle(ctx.player() instanceof ServerPlayer serverPlayer ? serverPlayer : null, !ctx.player().level().isClientSide(), payload);
                 switch (packet.destination()) {
                     case SERVER_TO_CLIENT ->
                             registrar.optional().commonToClient(packet.type(), packet.streamCodec(), handler);

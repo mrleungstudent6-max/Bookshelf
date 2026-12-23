@@ -32,7 +32,7 @@ public class StructureCommand {
 
     private static Set<ResourceLocation> getUniqueStructuresAt(CommandContext<CommandSourceStack> context, BlockPos pos) {
         final ServerLevel level = context.getSource().getLevel();
-        final Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        final Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         return level.structureManager().startsForStructure(new ChunkPos(pos), s -> true).stream().filter(s -> s.getBoundingBox().isInside(pos)).map(s -> registry.getKey(s.getStructure())).collect(Collectors.toSet());
     }
 

@@ -32,6 +32,17 @@ repositories {
         }
     }
     exclusiveContent {
+        forRepository {
+            maven {
+                name = 'FabricMC'
+                url = 'https://maven.fabricmc.net/'
+            }
+        }
+        filter {
+            includeGroup('net.fabricmc')
+        }
+    }
+    exclusiveContent {
         forRepositories(
                 maven {
                     name = 'ParchmentMC'

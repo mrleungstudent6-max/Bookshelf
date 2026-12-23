@@ -3,6 +3,7 @@ package net.darkhax.bookshelf.common.impl.registry.adapter;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 import net.darkhax.bookshelf.common.api.entity.villager.MerchantTier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerTrades;
 
@@ -14,7 +15,7 @@ import java.util.Map;
 
 public final class VillagerTradeAdapter {
 
-    private final Map<VillagerProfession, Multimap<Integer, VillagerTrades.ItemListing>> villagerTrades = new HashMap<>();
+    private final Map<ResourceKey<VillagerProfession>, Multimap<Integer, VillagerTrades.ItemListing>> villagerTrades = new HashMap<>();
     private final List<VillagerTrades.ItemListing> rareTrades = new ArrayList<>();
     private final List<VillagerTrades.ItemListing> commonTrades = new ArrayList<>();
 
@@ -25,7 +26,7 @@ public final class VillagerTradeAdapter {
      * @param tier       The tier of that profession that offers the trade.
      * @param trade      The trade to offer.
      */
-    public void addTrade(VillagerProfession profession, int tier, VillagerTrades.ItemListing trade) {
+    public void addTrade(ResourceKey<VillagerProfession> profession, int tier, VillagerTrades.ItemListing trade) {
         villagerTrades.computeIfAbsent(profession, p -> ArrayListMultimap.create()).put(tier, trade);
     }
 
@@ -36,7 +37,7 @@ public final class VillagerTradeAdapter {
      * @param tier       The tier of that profession that offers the trade.
      * @param trade      The trade to offer.
      */
-    public void addTrade(VillagerProfession profession, MerchantTier tier, VillagerTrades.ItemListing trade) {
+    public void addTrade(ResourceKey<VillagerProfession> profession, MerchantTier tier, VillagerTrades.ItemListing trade) {
         this.addTrade(profession, tier.ordinal() + 1, trade);
     }
 
@@ -73,7 +74,7 @@ public final class VillagerTradeAdapter {
      *
      * @return A read-only map of villager trades to register.
      */
-    public Map<VillagerProfession, Multimap<Integer, VillagerTrades.ItemListing>> getVillagerTrades() {
+    public Map<ResourceKey<VillagerProfession>, Multimap<Integer, VillagerTrades.ItemListing>> getVillagerTrades() {
         return Collections.unmodifiableMap(this.villagerTrades);
     }
 

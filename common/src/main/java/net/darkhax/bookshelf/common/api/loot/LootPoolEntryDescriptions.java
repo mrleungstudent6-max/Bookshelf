@@ -13,12 +13,11 @@ import net.darkhax.bookshelf.common.mixin.access.loot.AccessorNestedLootTable;
 import net.darkhax.bookshelf.common.mixin.access.loot.AccessorTagEntry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -118,42 +117,42 @@ public class LootPoolEntryDescriptions {
     /**
      * Generates a list of unique items that can generate from a loot table.
      *
-     * @param registries The current registries.
+     * @param server The current server.
      * @param table      The loot table to examine.
      * @return A list containing the entries.
      */
-    public static List<ItemStack> getUniqueItems(@NotNull RegistryAccess registries, LootTable table) {
+    public static List<ItemStack> getUniqueItems(@NotNull MinecraftServer server, LootTable table) {
         final List<ItemStack> items = new ArrayList<>();
-        getPotentialItems(registries, table, stack -> addStacking(items, stack));
+        getPotentialItems(server, table, stack -> addStacking(items, stack));
         return items;
     }
 
     /**
      * Gets potential drops for a loot table.
      *
-     * @param registries The current registries.
+     * @param server The current server.
      * @param table      The loot table to examine.
      * @param consumer   Collects entries in your desired format.
      */
-    public static void getPotentialItems(@NotNull RegistryAccess registries, Either<ResourceKey<LootTable>, LootTable> table, Consumer<ItemStack> consumer) {
-        final LootTable resolved = table.map(rl -> registries.registryOrThrow(Registries.LOOT_TABLE).get(rl), Function.identity());
+    public static void getPotentialItems(@NotNull MinecraftServer server, Either<ResourceKey<LootTable>, LootTable> table, Consumer<ItemStack> consumer) {
+        final LootTable resolved = table.map(rl -> server.reloadableRegistries().getLootTable(rl), Function.identity());
         if (resolved != null) {
-            getPotentialItems(registries, resolved, consumer);
+            getPotentialItems(server, resolved, consumer);
         }
     }
 
     /**
      * Gets potential drops for a loot table.
      *
-     * @param registries The current registries.
+     * @param server The current server.
      * @param table      The loot table to examine.
      * @param consumer   Collects entries in your desired format.
      */
-    public static void getPotentialItems(@NotNull RegistryAccess registries, LootTable table, Consumer<ItemStack> consumer) {
+    public static void getPotentialItems(@NotNull MinecraftServer server, LootTable table, Consumer<ItemStack> consumer) {
         if (table instanceof AccessorLootTable tableAccess) {
             for (LootPool pool : tableAccess.bookshelf$pools()) {
                 if (pool instanceof AccessorLootPool poolAccess) {
-                    getPotentialItems(registries, poolAccess.bookshelf$entries(), consumer);
+                    getPotentialItems(server, poolAccess.bookshelf$entries(), consumer);
                 }
             }
         }
@@ -162,28 +161,28 @@ public class LootPoolEntryDescriptions {
     /**
      * Gets potential drops for a list of loot pool entries.
      *
-     * @param registries The current registries.
+     * @param server The current server.
      * @param entries    A list of entries to examine.
      * @param collector  Collects entries in your desired format.
      */
-    public static void getPotentialItems(@NotNull RegistryAccess registries, List<LootPoolEntryContainer> entries, Consumer<ItemStack> collector) {
+    public static void getPotentialItems(@NotNull MinecraftServer server, List<LootPoolEntryContainer> entries, Consumer<ItemStack> collector) {
         for (LootPoolEntryContainer entry : entries) {
-            getPotentialItems(registries, entry, collector);
+            getPotentialItems(server, entry, collector);
         }
     }
 
     /**
      * Gets potential drops from a loot pool entry.
      *
-     * @param registries The current registries.
+     * @param server The current server.
      * @param entry      The pool entry to examine.
      * @param collector  Collects entries in your desired format.
      */
-    public static void getPotentialItems(@NotNull RegistryAccess registries, LootPoolEntryContainer entry, Consumer<ItemStack> collector) {
+    public static void getPotentialItems(@NotNull MinecraftServer server, LootPoolEntryContainer entry, Consumer<ItemStack> collector) {
         bootstrap();
         final LootPoolEntryDescriber describer = DESCRIBERS.get(entry.getType());
         if (describer != null) {
-            describer.getPotentialDrops(registries, entry, collector);
+            describer.getPotentialDrops(server, entry, collector);
         }
         else {
             collector.accept(UNKNOWN_ITEM_DISPLAY.get());

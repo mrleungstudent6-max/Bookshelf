@@ -4,13 +4,15 @@ import com.mojang.serialization.MapCodec;
 import net.darkhax.bookshelf.common.api.data.ingredient.IngredientLogic;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
+import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 public class FabricIngredient<T extends IngredientLogic<T>> implements CustomIngredient {
 
@@ -28,8 +30,8 @@ public class FabricIngredient<T extends IngredientLogic<T>> implements CustomIng
     }
 
     @Override
-    public List<ItemStack> getMatchingStacks() {
-        return this.logic.getAllMatchingStacks();
+    public Stream<Holder<Item>> getMatchingItems() {
+        return this.logic.getMatchingItems().stream();
     }
 
     @Override
@@ -54,7 +56,7 @@ public class FabricIngredient<T extends IngredientLogic<T>> implements CustomIng
             }
 
             @Override
-            public MapCodec<FabricIngredient<T>> getCodec(boolean allowEmpty) {
+            public MapCodec<FabricIngredient<T>> getCodec() {
                 return ingredientCodec;
             }
 
