@@ -1,6 +1,23 @@
 # Bookshelf 移植版 JAR
 
-[Darkhax Bookshelf](https://github.com/Darkhax-Minecraft/Bookshelf)（LGPL 2.1）的非官方移植版。需要 Java 21；Fabric 版另需 Fabric API。
+[Darkhax Bookshelf](https://github.com/Darkhax-Minecraft/Bookshelf)（LGPL 2.1）的非官方移植版。
+
+## Forge 版（原作只出 NeoForge／Fabric 的版本）
+
+[下載全部 Forge 版（zip）](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-jars.zip)
+
+| Minecraft | Forge | 最低 Forge 版本 | Java |
+|---|---|---|---|
+| 26.4.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.4.1-26.4.1.0.jar) | 68.0.1 | 25 |
+| 26.3 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.3-26.3.0.0.jar) | 66.1.13 | 25 |
+| 26.2 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.2-26.2.0.0.jar) | 65.1.10 | 25 |
+| 26.1.2 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.1.2-26.1.2.0.jar) | 64.1.8 | 25 |
+| 26.1.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.1.1-26.1.1.0.jar) | 63.0.2 | 25 |
+| 1.21.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.1-21.1.0.jar) | 52.0.16 | 21 |
+
+## Fabric／NeoForge 版（原作沒有出的 Minecraft 版本）
+
+需要 Java 21；Fabric 版另需 Fabric API。
 
 [下載全部（zip）](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-all-jars.zip)
 
