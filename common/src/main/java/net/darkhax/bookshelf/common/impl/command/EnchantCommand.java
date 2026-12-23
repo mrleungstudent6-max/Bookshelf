@@ -37,7 +37,7 @@ public class EnchantCommand {
                 ctx.getSource().sendFailure(Component.translatable("commands.bookshelf.hand.error.not_air"));
                 return 0;
             }
-            livingTarget.getMainHandItem().enchant(enchantment, level);
+            livingTarget.getMainHandItem().enchant(enchantment.value(), level);
             return Command.SINGLE_SUCCESS;
         }
         return 0;

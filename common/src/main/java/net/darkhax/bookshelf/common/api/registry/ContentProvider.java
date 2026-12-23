@@ -209,14 +209,6 @@ public interface ContentProvider {
     }
 
     /**
-     * Registers new enchantment components with the game.
-     *
-     * @param registry Adapts registry requests to the current mod loader.
-     */
-    default void defineEnchantmentComponents(GameRegistryAdapter<DataComponentType<?>> registry) {
-    }
-
-    /**
      * Registers new loot conditions with the game.
      *
      * @param registry Adapts registry requests to the current mod loader.

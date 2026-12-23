@@ -39,7 +39,7 @@ public class GameRegistryAdapter<V> implements RegistryAdapter<ResourceKey<V>, V
 
     @Override
     public RegistryReference<ResourceKey<V>, V> add(String key, Supplier<V> value) {
-        final ResourceKey<V> resourceKey = ResourceKey.create(registryKey, ResourceLocation.fromNamespaceAndPath(this.context.namespace(), key));
+        final ResourceKey<V> resourceKey = ResourceKey.create(registryKey, new ResourceLocation(this.context.namespace(), key));
         this.registryFunc.accept(resourceKey, value);
         return RegistryReference.resource(resourceKey);
     }
@@ -51,6 +51,6 @@ public class GameRegistryAdapter<V> implements RegistryAdapter<ResourceKey<V>, V
      * @return A new ResourceLocation with the current namespace.
      */
     public final ResourceLocation id(String key) {
-        return ResourceLocation.fromNamespaceAndPath(this.context.namespace(), key);
+        return new ResourceLocation(this.context.namespace(), key);
     }
 }

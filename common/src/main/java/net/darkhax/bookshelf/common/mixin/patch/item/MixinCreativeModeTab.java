@@ -36,7 +36,7 @@ public class MixinCreativeModeTab {
     private static final Map<ResourceLocation, TagKey<Item>> TAG_CACHE = new HashMap<>();
 
     @Unique
-    private static final ResourceLocation OP_ITEMS_ID = ResourceLocation.fromNamespaceAndPath("minecraft", "op_blocks");
+    private static final ResourceLocation OP_ITEMS_ID = new ResourceLocation("minecraft", "op_blocks");
 
     @Inject(method = "buildContents(Lnet/minecraft/world/item/CreativeModeTab$ItemDisplayParameters;)V", at = @At("TAIL"))
     private void buildContents(CreativeModeTab.ItemDisplayParameters parameters, CallbackInfo cbi) {

@@ -140,7 +140,7 @@ public class CachedSupplier<T> implements Supplier<T> {
     }
     
     public static <T> CachedSupplier<T> of(Registry<T> registry, String namespace, String path) {
-        return of(registry, ResourceLocation.fromNamespaceAndPath(namespace, path));
+        return of(registry, new ResourceLocation(namespace, path));
     }
 
     public static <T> CachedSupplier<T> of(Registry<T> registry, ResourceLocation id) {

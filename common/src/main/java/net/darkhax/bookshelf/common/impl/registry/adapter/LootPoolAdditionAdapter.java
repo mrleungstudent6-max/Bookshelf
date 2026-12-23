@@ -58,7 +58,7 @@ public record LootPoolAdditionAdapter(String owner, RegisterFunc registerFunc) {
     }
 
     private ResourceLocation id(String id) {
-        return ResourceLocation.fromNamespaceAndPath(this.owner, id);
+        return new ResourceLocation(this.owner, id);
     }
 
     @FunctionalInterface

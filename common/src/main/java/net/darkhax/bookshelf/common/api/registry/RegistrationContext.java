@@ -5,7 +5,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.DecoratedPotPattern;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -20,8 +19,8 @@ public final class RegistrationContext {
     private final String namespace;
     private final Map<RegistryReference<ResourceKey<Block>, Block>, Function<Block, Item>> placeableBlocks = new HashMap<>();
 
-    private static final Map<Item, ResourceKey<DecoratedPotPattern>> INTERNAL_POT_PATTERN_ITEMS = new HashMap<>();
-    public static final Map<Item, ResourceKey<DecoratedPotPattern>> POT_PATTERN_ITEMS = Collections.unmodifiableMap(INTERNAL_POT_PATTERN_ITEMS);
+    private static final Map<Item, ResourceKey<String>> INTERNAL_POT_PATTERN_ITEMS = new HashMap<>();
+    public static final Map<Item, ResourceKey<String>> POT_PATTERN_ITEMS = Collections.unmodifiableMap(INTERNAL_POT_PATTERN_ITEMS);
 
     public RegistrationContext(String namespace) {
         this.namespace = namespace;
@@ -62,7 +61,7 @@ public final class RegistrationContext {
      * @param item    The item to associate with the pattern.
      * @param pattern The pattern displayed by the item.
      */
-    public void addPotPatternItem(Item item, ResourceKey<DecoratedPotPattern> pattern) {
+    public void addPotPatternItem(Item item, ResourceKey<String> pattern) {
         if (INTERNAL_POT_PATTERN_ITEMS.containsKey(item)) {
             Constants.LOG.warn("Mod {} has changed the pot pattern of {} to {} from {}.", this.namespace(), BuiltInRegistries.ITEM.getKey(item), pattern.location(), INTERNAL_POT_PATTERN_ITEMS.get(item).location());
         }

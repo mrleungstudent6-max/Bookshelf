@@ -86,9 +86,8 @@ public final class FabricRegistryHelper {
         this.content.defineEntities(new GameRegistryAdapter<>(this.context, Registries.ENTITY_TYPE, adapt(BuiltInRegistries.ENTITY_TYPE)));
         this.content.defineCatVariants(new GameRegistryAdapter<>(this.context, Registries.CAT_VARIANT, adapt(BuiltInRegistries.CAT_VARIANT)));
         this.content.definePotions(new GameRegistryAdapter<>(this.context, Registries.POTION, adapt(BuiltInRegistries.POTION)));
-        this.content.definePotPatterns(new PotPatternAdapter(this.context, Registries.DECORATED_POT_PATTERN, adapt(BuiltInRegistries.DECORATED_POT_PATTERN)));
+        this.content.definePotPatterns(new PotPatternAdapter(this.context, Registries.DECORATED_POT_PATTERNS, adapt(BuiltInRegistries.DECORATED_POT_PATTERNS)));
         this.content.defineItemComponents(new GameRegistryAdapter<>(this.context, Registries.DATA_COMPONENT_TYPE, adapt(BuiltInRegistries.DATA_COMPONENT_TYPE)));
-        this.content.defineEnchantmentComponents(new GameRegistryAdapter<>(this.context, Registries.ENCHANTMENT_EFFECT_COMPONENT_TYPE, adapt(BuiltInRegistries.ENCHANTMENT_EFFECT_COMPONENT_TYPE)));
         this.content.defineLootConditions(new GameRegistryAdapter<>(this.context, Registries.LOOT_CONDITION_TYPE, adapt(BuiltInRegistries.LOOT_CONDITION_TYPE)));
         this.content.defineLootFunctions(new GameRegistryAdapter<>(this.context, Registries.LOOT_FUNCTION_TYPE, adapt(BuiltInRegistries.LOOT_FUNCTION_TYPE)));
         this.content.defineBlockEntities(new GameRegistryAdapter<>(this.context, Registries.BLOCK_ENTITY_TYPE, adapt(BuiltInRegistries.BLOCK_ENTITY_TYPE)));
