@@ -24,15 +24,14 @@ import net.darkhax.bookshelf.common.impl.registry.adapter.RecipeTypeAdapter;
 import net.darkhax.bookshelf.common.impl.registry.adapter.SoundEventAdapter;
 import net.darkhax.bookshelf.common.impl.registry.adapter.VillagerTradeAdapter;
 import net.minecraft.advancements.CriterionTrigger;
-import net.minecraft.advancements.critereon.ItemSubPredicate;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.animal.CatVariant;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
@@ -153,11 +152,12 @@ public interface ContentProvider {
     }
 
     /**
-     * Registers an item predicate type with the game.
+     * Registers a data component predicate type with the game. These can be used by item predicates in place of the item
+     * sub predicates from older versions.
      *
      * @param registry Adapts registry requests to the current mod loader.
      */
-    default void defineItemSubPredicates(GameRegistryAdapter<ItemSubPredicate.Type<?>> registry) {
+    default void defineDataComponentPredicates(GameRegistryAdapter<DataComponentPredicate.Type<?>> registry) {
     }
 
     /**
@@ -166,14 +166,6 @@ public interface ContentProvider {
      * @param registry Adapts registry requests to the current mod loader.
      */
     default void defineEntities(GameRegistryAdapter<EntityType<?>> registry) {
-    }
-
-    /**
-     * Registers cat variants with the game.
-     *
-     * @param registry Adapts registry requests to the current mod loader.
-     */
-    default void defineCatVariants(GameRegistryAdapter<CatVariant> registry) {
     }
 
     /**

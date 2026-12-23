@@ -16,6 +16,6 @@ public class NeoForgeRenderHelper implements IRenderHelper {
         final IClientFluidTypeExtensions fluidType = IClientFluidTypeExtensions.of(fluidState);
         final ResourceLocation texturePath = fluidType.getStillTexture();
         final int[] color = unpackARGB(fluidType.getTintColor(fluidState, level, pos));
-        renderBox(bufferSource.getBuffer(RenderType.translucent()), pose, blockSprite(texturePath), light, overlay, color);
+        renderBox(bufferSource.getBuffer(RenderType.translucentMovingBlock()), pose, blockSprite(texturePath), light, overlay, color);
     }
 }

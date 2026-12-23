@@ -18,7 +18,7 @@ public class FalseIngredient implements IngredientLogic<FalseIngredient> {
     public static final CachedSupplier<Ingredient> INSTANCE = CachedSupplier.cache(() -> {
         final JsonObject obj = new JsonObject();
         obj.addProperty("fabric:type", "bookshelf:false");
-        obj.addProperty("tag", "bookshelf:false");
+        obj.addProperty("neoforge:ingredient_type", "bookshelf:false");
         return Ingredient.CODEC.decode(JsonOps.INSTANCE, obj).getOrThrow().getFirst();
     });
 

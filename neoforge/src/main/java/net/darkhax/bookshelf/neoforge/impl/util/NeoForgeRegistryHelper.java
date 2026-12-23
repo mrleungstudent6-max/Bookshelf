@@ -27,7 +27,7 @@ import net.darkhax.bookshelf.common.impl.registry.adapter.VillagerTradeAdapter;
 import net.darkhax.bookshelf.common.mixin.access.client.AccessorItemBlockRenderTypes;
 import net.darkhax.bookshelf.neoforge.impl.data.NeoForgeIngredient;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.Registry;
@@ -89,7 +89,7 @@ public final class NeoForgeRegistryHelper {
         event.register(Registries.BLOCK, helper -> {
             this.content.defineBlocks(new BlockRegistryAdapter(this.context, Registries.BLOCK, adapt(helper)));
             if (Services.PLATFORM.isPhysicalClient()) {
-                final Map<Block, RenderType> blockRenderTypes = AccessorItemBlockRenderTypes.bookshelf$getBlockTypes();
+                final Map<Block, ChunkSectionLayer> blockRenderTypes = AccessorItemBlockRenderTypes.bookshelf$getBlockTypes();
                 this.content.defineBlockRenderTypes(new BlockRenderTypeAdapter(blockRenderTypes::put));
             }
         });
@@ -103,9 +103,8 @@ public final class NeoForgeRegistryHelper {
         this.adaptRegistry(event, Registries.ATTRIBUTE, this.content::defineAttributes);
         this.adaptRegistry(event, Registries.MOB_EFFECT, this.content::defineMobEffects);
         this.adaptRegistry(event, Registries.TRIGGER_TYPE, this.content::defineCriteriaTriggers);
-        this.adaptRegistry(event, Registries.ITEM_SUB_PREDICATE_TYPE, this.content::defineItemSubPredicates);
+        this.adaptRegistry(event, Registries.DATA_COMPONENT_PREDICATE_TYPE, this.content::defineDataComponentPredicates);
         this.adaptRegistry(event, Registries.ENTITY_TYPE, this.content::defineEntities);
-        this.adaptRegistry(event, Registries.CAT_VARIANT, this.content::defineCatVariants);
         this.adaptRegistry(event, Registries.POTION, this.content::definePotions);
         this.adaptRegistry(event, Registries.DECORATED_POT_PATTERN, this.content::definePotPatterns, PotPatternAdapter::new);
         this.adaptRegistry(event, Registries.DATA_COMPONENT_TYPE, this.content::defineItemComponents);

@@ -5,6 +5,7 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -68,7 +69,7 @@ public class DataHelper {
         }
         final ListTag subList = new ListTag();
         for (Tag tag : list) {
-            if (tag instanceof CompoundTag entry && entry.contains("Slot", Tag.TAG_BYTE) && slots.test(entry.getInt("Slot"))) {
+            if (tag instanceof CompoundTag entry && entry.get("Slot") instanceof ByteTag slot && slots.test(slot.intValue())) {
                 subList.add(tag);
             }
         }

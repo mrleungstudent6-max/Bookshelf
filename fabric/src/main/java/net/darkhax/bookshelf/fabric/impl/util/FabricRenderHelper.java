@@ -23,7 +23,7 @@ public class FabricRenderHelper implements IRenderHelper {
                 color[0] = 255;
             }
             final TextureAtlasSprite sprite = renderer.getFluidSprites(level, pos, fluidState)[0];
-            renderBox(bufferSource.getBuffer(RenderType.translucent()), pose, sprite, light, overlay, color);
+            renderBox(bufferSource.getBuffer(RenderType.translucentMovingBlock()), pose, sprite, light, overlay, color);
         }
     }
 }

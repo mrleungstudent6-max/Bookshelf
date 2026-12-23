@@ -39,10 +39,10 @@ import net.darkhax.bookshelf.common.impl.registry.adapter.IngredientTypeAdapter;
 import net.darkhax.bookshelf.common.impl.registry.adapter.LootDescriptionAdapter;
 import net.darkhax.bookshelf.common.impl.registry.adapter.LootEntryTypeAdapter;
 import net.minecraft.advancements.CriterionTrigger;
-import net.minecraft.advancements.critereon.ItemSubPredicate;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
 
@@ -93,8 +93,8 @@ public class BookshelfContent implements ContentProvider {
     }
 
     @Override
-    public void defineItemSubPredicates(GameRegistryAdapter<ItemSubPredicate.Type<?>> registry) {
-        registry.add("namespace", new ItemSubPredicate.Type<>(NamespaceItemPredicate.CODEC));
+    public void defineDataComponentPredicates(GameRegistryAdapter<DataComponentPredicate.Type<?>> registry) {
+        registry.add("namespace", new DataComponentPredicate.Type<>(NamespaceItemPredicate.CODEC));
     }
 
     @Override
@@ -117,7 +117,7 @@ public class BookshelfContent implements ContentProvider {
         registry.registryFunc().accept(LootPoolEntries.ALTERNATIVES, LootPoolEntryDescriptions.COMPOSITE);
         registry.registryFunc().accept(LootPoolEntries.SEQUENCE, LootPoolEntryDescriptions.COMPOSITE);
         registry.registryFunc().accept(LootPoolEntries.GROUP, LootPoolEntryDescriptions.COMPOSITE);
-        registry.registryFunc().accept(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE.get(Constants.id("item_stack")), LootPoolEntryDescriptions.ITEM_STACK);
+        registry.registryFunc().accept(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE.getValue(Constants.id("item_stack")), LootPoolEntryDescriptions.ITEM_STACK);
     }
 
     @Override
