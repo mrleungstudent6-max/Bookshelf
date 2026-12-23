@@ -8,7 +8,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainerHolder;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -32,13 +31,7 @@ public interface IGameplayHelper {
      * @return The crafting remainder, or empty if none.
      */
     default ItemStack getCraftingRemainder(ItemStack input) {
-        if (input.getItem().hasCraftingRemainingItem()) {
-            final Item remainder = input.getItem().getCraftingRemainingItem();
-            if (remainder != null) {
-                return remainder.getDefaultInstance();
-            }
-        }
-        return ItemStack.EMPTY;
+        return input.getItem().getCraftingRemainder();
     }
 
     /**
@@ -112,15 +105,15 @@ public interface IGameplayHelper {
     }
 
     /**
-     * Creates a new block entity builder using platform specific code. This is required because the underlying block
-     * entity factory is not accessible.
+     * Creates a new block entity type using platform specific code. This is required because the underlying block entity
+     * type constructor is not accessible.
      *
      * @param factory     A factory that creates a new block entity instance.
      * @param validBlocks The array of valid blocks for the block entity.
      * @param <T>         The type of the block entity.
-     * @return A new builder for your block entity type.
+     * @return The new block entity type.
      */
-    <T extends BlockEntity> BlockEntityType.Builder<T> blockEntityBuilder(BiFunction<BlockPos, BlockState, T> factory, Block... validBlocks);
+    <T extends BlockEntity> BlockEntityType<T> blockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... validBlocks);
 
     /**
      * Drops the crafting remainder of an item into the world if the item has one.

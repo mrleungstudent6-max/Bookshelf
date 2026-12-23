@@ -10,6 +10,7 @@
     "access.block.AccessorCropBlock",
     "access.entity.AccessorEntity",
     "access.level.AccessorRecipeManager",
+    "access.level.AccessorRecipeMap",
     "access.loot.AccessorCompositeEntryBase",
     "access.loot.AccessorDynamicLoot",
     "access.loot.AccessorLootItem",
@@ -26,12 +27,11 @@
     "patch.item.MixinCreativeModeTab",
     "patch.level.MixinRecipeManager",
     "patch.level.MixinWalkNodeEvaluator",
-    "patch.loot.MixinLootDataType",
     "patch.loot.MixinLootItemKilledByPlayerCondition",
     "patch.loot.MixinLootPool",
+    "patch.loot.MixinReloadableServerRegistries",
     "patch.packs.MixinSimpleJsonResourceReloadListener",
-    "patch.potions.MixinPotionBrewing",
-    "patch.server.MixinReloadableServerResources"
+    "patch.potions.MixinPotionBrewing"
   ],
   "client": [
     "access.block.AccessorBlockEntityRenderers",
