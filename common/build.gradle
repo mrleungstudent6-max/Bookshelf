@@ -5,14 +5,16 @@ plugins {
 
 neoForge {
     neoFormVersion = neo_form_version
-    parchment {
-        minecraftVersion = parchment_minecraft
-        mappingsVersion = parchment_version
+    if (project.hasProperty('parchment_version')) {
+        parchment {
+            minecraftVersion = parchment_minecraft
+            mappingsVersion = parchment_version
+        }
     }
 }
 
 dependencies {
-    compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
+    compileOnly group: 'net.fabricmc', name: 'sponge-mixin', version: '0.15.2+mixin.0.8.7', transitive: false
     compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.4.0'
     annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.4.0'
 

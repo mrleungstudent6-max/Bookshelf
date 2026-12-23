@@ -28,10 +28,11 @@ import net.darkhax.bookshelf.common.mixin.access.client.AccessorItemBlockRenderT
 import net.darkhax.bookshelf.fabric.impl.data.FabricIngredient;
 import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -82,9 +83,8 @@ public final class FabricRegistryHelper {
         this.content.defineAttributes(new GameRegistryAdapter<>(this.context, Registries.ATTRIBUTE, adapt(BuiltInRegistries.ATTRIBUTE)));
         this.content.defineMobEffects(new GameRegistryAdapter<>(this.context, Registries.MOB_EFFECT, adapt(BuiltInRegistries.MOB_EFFECT)));
         this.content.defineCriteriaTriggers(new GameRegistryAdapter<>(this.context, Registries.TRIGGER_TYPE, adapt(BuiltInRegistries.TRIGGER_TYPES)));
-        this.content.defineItemSubPredicates(new GameRegistryAdapter<>(this.context, Registries.ITEM_SUB_PREDICATE_TYPE, adapt(BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE)));
+        this.content.defineDataComponentPredicates(new GameRegistryAdapter<>(this.context, Registries.DATA_COMPONENT_PREDICATE_TYPE, adapt(BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE)));
         this.content.defineEntities(new GameRegistryAdapter<>(this.context, Registries.ENTITY_TYPE, adapt(BuiltInRegistries.ENTITY_TYPE)));
-        this.content.defineCatVariants(new GameRegistryAdapter<>(this.context, Registries.CAT_VARIANT, adapt(BuiltInRegistries.CAT_VARIANT)));
         this.content.definePotions(new GameRegistryAdapter<>(this.context, Registries.POTION, adapt(BuiltInRegistries.POTION)));
         this.content.definePotPatterns(new PotPatternAdapter(this.context, Registries.DECORATED_POT_PATTERN, adapt(BuiltInRegistries.DECORATED_POT_PATTERN)));
         this.content.defineItemComponents(new GameRegistryAdapter<>(this.context, Registries.DATA_COMPONENT_TYPE, adapt(BuiltInRegistries.DATA_COMPONENT_TYPE)));
@@ -102,7 +102,7 @@ public final class FabricRegistryHelper {
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void registerClient() {
         this.content.defineMenuScreens(new MenuScreenAdapter((id, factory) -> MenuScreens.register(id, (MenuScreens.ScreenConstructor) factory::create)));
-        final Map<Block, RenderType> blockRenderTypes = AccessorItemBlockRenderTypes.bookshelf$getBlockTypes();
+        final Map<Block, ChunkSectionLayer> blockRenderTypes = AccessorItemBlockRenderTypes.bookshelf$getBlockTypes();
         this.content.defineBlockRenderTypes(new BlockRenderTypeAdapter(blockRenderTypes::put));
         this.content.defineBlockRenderers(new BlockEntityRendererAdapter(BlockEntityRenderers::register));
     }
@@ -110,7 +110,7 @@ public final class FabricRegistryHelper {
     private void registerVillagerTrades() {
         final VillagerTradeAdapter register = new VillagerTradeAdapter();
         this.content.defineTrades(register);
-        for (Map.Entry<VillagerProfession, Multimap<Integer, VillagerTrades.ItemListing>> professionData : register.getVillagerTrades().entrySet()) {
+        for (Map.Entry<ResourceKey<VillagerProfession>, Multimap<Integer, VillagerTrades.ItemListing>> professionData : register.getVillagerTrades().entrySet()) {
             final Int2ObjectMap<VillagerTrades.ItemListing[]> professionTrades = VillagerTrades.TRADES.computeIfAbsent(professionData.getKey(), profession -> new Int2ObjectOpenHashMap<>());
             for (int merchantTier : professionData.getValue().keySet()) {
                 final List<VillagerTrades.ItemListing> tradesForTier = new ArrayList<>(Arrays.asList(professionTrades.getOrDefault(merchantTier, new VillagerTrades.ItemListing[0])));
@@ -119,16 +119,16 @@ public final class FabricRegistryHelper {
             }
         }
         final List<VillagerTrades.ItemListing> commonTrades = register.getCommonWanderingTrades();
-        if (!commonTrades.isEmpty()) {
-            final List<VillagerTrades.ItemListing> tradeData = new ArrayList<>(Arrays.asList(VillagerTrades.WANDERING_TRADER_TRADES.get(1)));
-            tradeData.addAll(commonTrades);
-            VillagerTrades.WANDERING_TRADER_TRADES.put(1, tradeData.toArray(new VillagerTrades.ItemListing[0]));
-        }
         final List<VillagerTrades.ItemListing> rareTrades = register.getRareWanderingTrades();
-        if (!rareTrades.isEmpty()) {
-            final List<VillagerTrades.ItemListing> tradeData = new ArrayList<>(Arrays.asList(VillagerTrades.WANDERING_TRADER_TRADES.get(2)));
-            tradeData.addAll(rareTrades);
-            VillagerTrades.WANDERING_TRADER_TRADES.put(2, tradeData.toArray(new VillagerTrades.ItemListing[0]));
+        if (!commonTrades.isEmpty() || !rareTrades.isEmpty()) {
+            TradeOfferHelper.registerWanderingTraderOffers(builder -> {
+                if (!commonTrades.isEmpty()) {
+                    builder.addOffersToPool(TradeOfferHelper.WanderingTraderOffersBuilder.SELL_COMMON_ITEMS_POOL, commonTrades);
+                }
+                if (!rareTrades.isEmpty()) {
+                    builder.addOffersToPool(TradeOfferHelper.WanderingTraderOffersBuilder.SELL_SPECIAL_ITEMS_POOL, rareTrades);
+                }
+            });
         }
     }
 
