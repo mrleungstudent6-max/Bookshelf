@@ -8,7 +8,7 @@ import com.mojang.serialization.MapCodec;
 import net.darkhax.bookshelf.common.api.data.codecs.map.MapCodecHelper;
 import net.darkhax.bookshelf.common.api.data.codecs.map.MapCodecs;
 import net.darkhax.bookshelf.common.impl.Constants;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -16,18 +16,18 @@ import java.util.Map;
 
 public class LoadConditions {
 
-    private static final Map<ResourceLocation, ConditionType> CONDITION_TYPES = new HashMap<>();
-    private static final Codec<ConditionType> CONDITION_TYPE_CODEC = ResourceLocation.CODEC.xmap(CONDITION_TYPES::get, ConditionType::id);
+    private static final Map<Identifier, ConditionType> CONDITION_TYPES = new HashMap<>();
+    private static final Codec<ConditionType> CONDITION_TYPE_CODEC = Identifier.CODEC.xmap(CONDITION_TYPES::get, ConditionType::id);
     public static final String LOAD_CONDITION_TAG = Constants.id("load_conditions").toString();
     public static final Codec<ILoadCondition> CONDITION_CODEC = CONDITION_TYPE_CODEC.dispatch(ILoadCondition::getType, ConditionType::codec);
     public static final MapCodecHelper<ILoadCondition> CODEC_HELPER = new MapCodecHelper<>(CONDITION_CODEC);
 
     @Nullable
-    public static ConditionType getType(ResourceLocation id) {
+    public static ConditionType getType(Identifier id) {
         return CONDITION_TYPES.get(id);
     }
 
-    public static <T extends ILoadCondition> ConditionType register(ResourceLocation id, MapCodec<T> codec) {
+    public static <T extends ILoadCondition> ConditionType register(Identifier id, MapCodec<T> codec) {
         if (CONDITION_TYPES.containsKey(id)) {
             Constants.LOG.warn("JSON Load Serializer ID {} has already been assigned to {}. Replacing with {}.", id, CONDITION_TYPES.get(id).codec(), codec);
         }

@@ -64,7 +64,7 @@ public final class RegistrationContext {
      */
     public void addPotPatternItem(Item item, ResourceKey<DecoratedPotPattern> pattern) {
         if (INTERNAL_POT_PATTERN_ITEMS.containsKey(item)) {
-            Constants.LOG.warn("Mod {} has changed the pot pattern of {} to {} from {}.", this.namespace(), BuiltInRegistries.ITEM.getKey(item), pattern.location(), INTERNAL_POT_PATTERN_ITEMS.get(item).location());
+            Constants.LOG.warn("Mod {} has changed the pot pattern of {} to {} from {}.", this.namespace(), BuiltInRegistries.ITEM.getKey(item), pattern.identifier(), INTERNAL_POT_PATTERN_ITEMS.get(item).identifier());
         }
         INTERNAL_POT_PATTERN_ITEMS.put(item, pattern);
     }

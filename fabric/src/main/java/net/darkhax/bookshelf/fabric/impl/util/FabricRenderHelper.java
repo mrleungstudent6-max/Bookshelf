@@ -5,7 +5,7 @@ import net.darkhax.bookshelf.common.api.util.IRenderHelper;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -23,7 +23,7 @@ public class FabricRenderHelper implements IRenderHelper {
                 color[0] = 255;
             }
             final TextureAtlasSprite sprite = renderer.getFluidSprites(level, pos, fluidState)[0];
-            renderBox(bufferSource.getBuffer(RenderType.translucent()), pose, sprite, light, overlay, color);
+            renderBox(bufferSource.getBuffer(RenderTypes.translucentMovingBlock()), pose, sprite, light, overlay, color);
         }
     }
 }

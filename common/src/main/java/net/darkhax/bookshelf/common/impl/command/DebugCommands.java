@@ -13,19 +13,18 @@ import net.darkhax.bookshelf.common.mixin.access.loot.AccessorLootTable;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-import java.util.Collection;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.StringJoiner;
@@ -38,23 +37,26 @@ public enum DebugCommands implements IEnumCommand {
     LOOT_POOL_HASH(DebugCommands::findLootTableHashes),
     SIMPLE_TABLES(DebugCommands::printTables);
 
+    private static List<Identifier> getTableIds(MinecraftServer server) {
+        return server.reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(ResourceKey::identifier).toList();
+    }
+
     private static void printTables(MinecraftServer server, StringJoiner out) {
-        final Collection<ResourceLocation> tableKeys = server.reloadableRegistries().getKeys(Registries.LOOT_TABLE);
-        final RegistryAccess registries = server.reloadableRegistries().get();
-        for (ResourceLocation tableKey : tableKeys) {
+        final List<Identifier> tableKeys = getTableIds(server);
+        for (Identifier tableKey : tableKeys) {
             final LootTable table = server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, tableKey));
-            out.add(tableKey + " = " + LootPoolEntryDescriptions.getUniqueItems(registries, table));
+            out.add(tableKey + " = " + LootPoolEntryDescriptions.getUniqueItems(server, table));
         }
     }
 
     private static void findMissingTagNames(MinecraftServer server, StringJoiner out) {
         server.registryAccess().registries().forEach(entry -> {
             AtomicBoolean hasLogged = new AtomicBoolean(false);
-            entry.value().getTagNames().forEach(tag -> {
-                if (!tag.location().getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE) && !I18n.exists(TextHelper.getTagName(tag))) {
+            entry.value().getTags().map(HolderSet.Named::key).forEach(tag -> {
+                if (!tag.location().getNamespace().equals(Identifier.DEFAULT_NAMESPACE) && !I18n.exists(TextHelper.getTagName(tag))) {
                     if (!hasLogged.get()) {
                         hasLogged.set(true);
-                        out.add("## " + entry.key().location());
+                        out.add("## " + entry.key().identifier());
                     }
                     out.add("\"" + TextHelper.getTagName(tag) + "\": \"\",");
                 }
@@ -68,9 +70,9 @@ public enum DebugCommands implements IEnumCommand {
     private static void findMissingBlockDrops(MinecraftServer server, StringJoiner out) {
         final HolderGetter<LootTable> lootTables = server.reloadableRegistries().lookup().lookup(Registries.LOOT_TABLE).orElseThrow();
         for (Block block : BuiltInRegistries.BLOCK) {
-            final Optional<Holder.Reference<LootTable>> result = lootTables.get(block.getLootTable());
-            if (result.isEmpty()) {
-                final ResourceLocation id = block.getLootTable().location();
+            final Optional<ResourceKey<LootTable>> tableKey = block.getLootTable();
+            if (tableKey.isPresent() && lootTables.get(tableKey.get()).isEmpty()) {
+                final Identifier id = tableKey.get().identifier();
                 out.add(BuiltInRegistries.BLOCK.getKey(block) + " - " + id + " - data/" + id.getNamespace() + "/loot_table/" + id.getPath());
             }
         }
@@ -78,7 +80,7 @@ public enum DebugCommands implements IEnumCommand {
 
     private static void findLootTableHashes(MinecraftServer server, StringJoiner out) {
         final HolderGetter<LootTable> lootTables = server.reloadableRegistries().lookup().lookup(Registries.LOOT_TABLE).orElseThrow();
-        for (ResourceLocation table : server.reloadableRegistries().getKeys(Registries.LOOT_TABLE)) {
+        for (Identifier table : getTableIds(server)) {
             if (table.getPath().startsWith("chests") || table.getPath().startsWith("dispensers") || table.getPath().startsWith("gameplay") || table.getPath().startsWith("pots") || table.getPath().startsWith("spawners")) {
                 out.add("## " + table);
                 lootTables.get(ResourceKey.create(Registries.LOOT_TABLE, table)).ifPresent(val -> {

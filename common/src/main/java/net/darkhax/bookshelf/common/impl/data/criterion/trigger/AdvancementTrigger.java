@@ -4,10 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.darkhax.bookshelf.common.api.data.codecs.map.MapCodecs;
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.advancements.critereon.ContextAwarePredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
@@ -32,7 +32,7 @@ public class AdvancementTrigger extends SimpleCriterionTrigger<AdvancementTrigge
         this.trigger(player, instance -> instance.advancementIds().contains(advancement.id()));
     }
 
-    public record Instance(Optional<ContextAwarePredicate> player, Set<ResourceLocation> advancementIds) implements SimpleCriterionTrigger.SimpleInstance {
+    public record Instance(Optional<ContextAwarePredicate> player, Set<Identifier> advancementIds) implements SimpleCriterionTrigger.SimpleInstance {
 
         @Override
         @NotNull

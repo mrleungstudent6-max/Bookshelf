@@ -1,8 +1,9 @@
 package net.darkhax.bookshelf.common.api.entity.villager.trades;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
@@ -23,7 +24,7 @@ import java.util.function.Supplier;
 public record VillagerBuys(Supplier<ItemCost> stackToBuy, int emeralds, int maxUses, int villagerXp, float priceMultiplier) implements VillagerTrades.ItemListing {
 
     @Override
-    public MerchantOffer getOffer(@NotNull Entity entity, @NotNull RandomSource random) {
+    public MerchantOffer getOffer(@NotNull ServerLevel level, @NotNull Entity entity, @NotNull RandomSource random) {
         return new MerchantOffer(this.stackToBuy.get(), new ItemStack(Items.EMERALD, this.emeralds), this.maxUses, this.villagerXp, this.priceMultiplier);
     }
 }

@@ -13,7 +13,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -30,7 +30,7 @@ public class BlockTagToItemTagCommand {
         final LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("block_to_item_tag").requires(PermissionLevel.GAMEMASTER);
         root.then(Commands.argument("block_tag", TagArgument.arg(context, Registries.BLOCK)).executes(ctx -> {
             final TagKey<Block> result = TagArgument.get("block_tag", ctx, Registries.BLOCK);
-            final HolderSet.Named<Block> tag = BuiltInRegistries.BLOCK.getTag(result).orElseThrow();
+            final HolderSet.Named<Block> tag = BuiltInRegistries.BLOCK.get(result).orElseThrow();
             final Set<BlockItem> items = new HashSet<>();
             for (Item item : BuiltInRegistries.ITEM) {
                 if (item instanceof BlockItem blockItem && tag.contains(blockItem.getBlock().builtInRegistryHolder())) {
@@ -43,7 +43,7 @@ public class BlockTagToItemTagCommand {
         return root;
     }
 
-    private static <T> JsonObject tagJson(Collection<T> entries, Function<T, ResourceLocation> idFunc) {
+    private static <T> JsonObject tagJson(Collection<T> entries, Function<T, Identifier> idFunc) {
         final JsonArray array = new JsonArray();
         entries.stream().map(entry -> idFunc.apply(entry).toString()).sorted().forEach(array::add);
         final JsonObject obj = new JsonObject();

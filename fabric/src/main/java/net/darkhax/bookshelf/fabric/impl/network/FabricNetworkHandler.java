@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.HashMap;
@@ -17,7 +17,7 @@ import java.util.Map;
 
 public class FabricNetworkHandler implements INetworkHandler {
 
-    private static final Map<ResourceLocation, IPacket<?>> PACKETS = new HashMap<>();
+    private static final Map<Identifier, IPacket<?>> PACKETS = new HashMap<>();
 
     @Override
     public <T extends CustomPacketPayload> void register(IPacket<T> packet) {
@@ -42,7 +42,7 @@ public class FabricNetworkHandler implements INetworkHandler {
 
     @Override
     public <T extends CustomPacketPayload> void sendToServer(T payload) {
-        final ResourceLocation id = payload.type().id();
+        final Identifier id = payload.type().id();
         if (!PACKETS.containsKey(id)) {
             Constants.LOG.error("Attempted to send unregistered packet {} to the server.", id);
             throw new IllegalStateException("Attempted to send unregistered packet " + id + " to the server.");
@@ -56,7 +56,7 @@ public class FabricNetworkHandler implements INetworkHandler {
 
     @Override
     public <T extends CustomPacketPayload> void sendToPlayer(ServerPlayer recipient, T payload) {
-        final ResourceLocation id = payload.type().id();
+        final Identifier id = payload.type().id();
         if (!PACKETS.containsKey(id)) {
             Constants.LOG.error("Attempted to send unregistered packet {} to player {}.", id, recipient);
             throw new IllegalStateException("Attempted to send unregistered packet " + id + " to player " + recipient);
@@ -65,7 +65,7 @@ public class FabricNetworkHandler implements INetworkHandler {
     }
 
     @Override
-    public boolean canSendPacket(ServerPlayer recipient, ResourceLocation payloadId) {
+    public boolean canSendPacket(ServerPlayer recipient, Identifier payloadId) {
         return ServerPlayNetworking.canSend(recipient, payloadId);
     }
 }

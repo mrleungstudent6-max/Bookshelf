@@ -1,8 +1,9 @@
 package net.darkhax.bookshelf.common.api.entity.villager.trades;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.item.trading.MerchantOffer;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,7 +21,7 @@ public record VillagerOffers(Supplier<MerchantOffer>... offers) implements Villa
     }
 
     @Override
-    public MerchantOffer getOffer(@NotNull Entity entity, @NotNull RandomSource randomSource) {
+    public MerchantOffer getOffer(@NotNull ServerLevel level, @NotNull Entity entity, @NotNull RandomSource randomSource) {
         return offers[randomSource.nextInt(offers.length)].get();
     }
 }

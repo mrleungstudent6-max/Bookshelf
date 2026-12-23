@@ -7,7 +7,7 @@ import net.darkhax.bookshelf.common.impl.Constants;
 import net.darkhax.bookshelf.common.impl.registry.adapter.LootPoolAdditionAdapter;
 import net.darkhax.bookshelf.common.mixin.access.loot.AccessorLootPool;
 import net.darkhax.bookshelf.common.mixin.access.loot.AccessorLootTable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
@@ -34,9 +34,9 @@ public class LootModificationHandler {
         return handler;
     });
 
-    private final Map<ResourceLocation, Map<Integer, Map<Integer, List<LootPoolAddition>>>> newPoolEntries = new HashMap<>();
+    private final Map<Identifier, Map<Integer, Map<Integer, List<LootPoolAddition>>>> newPoolEntries = new HashMap<>();
 
-    private void addPoolEntry(ResourceLocation tableId, int poolIndex, int poolHash, LootPoolAddition entry) {
+    private void addPoolEntry(Identifier tableId, int poolIndex, int poolHash, LootPoolAddition entry) {
         // We consolidate entries together here to avoid additional iterations later on.
         // This also helps us avoid making the list mutable and immutable many times.
         final Map<Integer, Map<Integer, List<LootPoolAddition>>> tableEntries = newPoolEntries.computeIfAbsent(tableId, k -> new LinkedHashMap<>());
@@ -45,7 +45,7 @@ public class LootModificationHandler {
         hashEntries.add(entry);
     }
 
-    public void processLootTable(ResourceLocation tableId, LootTable table) {
+    public void processLootTable(Identifier tableId, LootTable table) {
         if (newPoolEntries.containsKey(tableId) && table instanceof AccessorLootTable accessor) {
             final List<LootPool> pools = accessor.bookshelf$pools();
             for (Map.Entry<Integer, Map<Integer, List<LootPoolAddition>>> indexEntry : newPoolEntries.get(tableId).entrySet()) {
