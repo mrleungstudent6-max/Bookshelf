@@ -56,6 +56,6 @@ public class GenericRegistryAdapter<V> implements RegistryAdapter<ResourceLocati
 
     @Override
     public RegistryReference<ResourceLocation, V> add(String key, Supplier<V> value) {
-        return this.add(ResourceLocation.fromNamespaceAndPath(this.context.namespace(), key), value);
+        return this.add(new ResourceLocation(this.context.namespace(), key), value);
     }
 }

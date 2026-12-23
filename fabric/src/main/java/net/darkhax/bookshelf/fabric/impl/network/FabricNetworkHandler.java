@@ -32,7 +32,7 @@ public class FabricNetworkHandler implements INetworkHandler {
         }
         if (packet.destination().handledByServer()) {
             ServerPlayNetworking.registerGlobalReceiver(packet.type(), (payload, context) -> {
-                context.server().execute(() -> {
+                context.player().getServer().execute(() -> {
                     packet.handle(context.player(), true, payload);
                 });
             });

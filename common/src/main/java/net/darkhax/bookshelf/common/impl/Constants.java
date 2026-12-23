@@ -17,7 +17,7 @@ public class Constants {
     public static final Gson GSON_PRETTY = new GsonBuilder().setPrettyPrinting().create();
 
     public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+        return new ResourceLocation(MOD_ID, path);
     }
 
     public static WeakReference<RecipeManager> SERVER_RECIPE_MANAGER;

@@ -1,36 +1,33 @@
 plugins {
     id 'multiloader-loader'
-    id 'net.neoforged.moddev'
+    // NeoForge 20.5 predates ModDevGradle support, so NeoGradle has to be used for this version.
+    id 'net.neoforged.gradle.userdev'
     id 'net.darkhax.curseforgegradle'
     id 'com.modrinth.minotaur'
 }
 
-neoForge {
-    version = neoforge_version
+subsystems {
     parchment {
         minecraftVersion = parchment_minecraft
         mappingsVersion = parchment_version
     }
-    runs {
-        configureEach {
-            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
-            ideName = "NeoForge ${it.name.capitalize()} (${project.path})"
-        }
-        client {
-            client()
-        }
-        server {
-            server()
-        }
+}
+
+runs {
+    configureEach {
+        systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        modSource sourceSets.main
     }
-    mods {
-        "${mod_id}" {
-            sourceSet sourceSets.main
-        }
+    client {
+    }
+    server {
+        argument '--nogui'
     }
 }
 
 dependencies {
+
+    implementation "net.neoforged:neoforge:${neoforge_version}"
 
     if (project.hasProperty('jei_version')) {
         compileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")

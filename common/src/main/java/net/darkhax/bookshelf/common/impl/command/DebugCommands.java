@@ -71,7 +71,7 @@ public enum DebugCommands implements IEnumCommand {
             final Optional<Holder.Reference<LootTable>> result = lootTables.get(block.getLootTable());
             if (result.isEmpty()) {
                 final ResourceLocation id = block.getLootTable().location();
-                out.add(BuiltInRegistries.BLOCK.getKey(block) + " - " + id + " - data/" + id.getNamespace() + "/loot_table/" + id.getPath());
+                out.add(BuiltInRegistries.BLOCK.getKey(block) + " - " + id + " - data/" + id.getNamespace() + "/loot_tables/" + id.getPath());
             }
         }
     }

@@ -19,6 +19,6 @@ public class RecipeTypeAdapter extends GameRegistryAdapter<RecipeType<?>> {
     }
 
     public RegistryReference<ResourceKey<RecipeType<?>>, RecipeType<?>> add(String key) {
-        return this.add(key, () -> new RecipeTypeImpl<>(ResourceLocation.fromNamespaceAndPath(context.namespace(), key)));
+        return this.add(key, () -> new RecipeTypeImpl<>(new ResourceLocation(context.namespace(), key)));
     }
 }
