@@ -1,0 +1,48 @@
+package net.darkhax.bookshelf.forge.impl.util;
+
+import net.darkhax.bookshelf.common.api.util.IGameplayHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
+
+import java.util.Set;
+import java.util.function.BiFunction;
+
+public class ForgeGameplayHelper implements IGameplayHelper {
+
+    @Override
+    public ItemStack getCraftingRemainder(ItemStack input) {
+        return input.getCraftingRemainder();
+    }
+
+    @Override
+    public ItemStack inventoryInsert(ServerLevel level, BlockPos pos, Direction side, ItemStack stack) {
+        final BlockEntity be = level.getBlockEntity(pos);
+        if (be != null && !be.isRemoved()) {
+            final IItemHandler inventory = be.getCapability(ForgeCapabilities.ITEM_HANDLER, side).resolve().orElse(null);
+            if (inventory != null) {
+                return ItemHandlerHelper.insertItemStacked(inventory, stack, false);
+            }
+        }
+        return IGameplayHelper.super.inventoryInsert(level, pos, side, stack);
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityType<T> blockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... validBlocks) {
+        return new BlockEntityType<>(factory::apply, Set.of(validBlocks));
+    }
+
+    @Override
+    public CreativeModeTab.Builder tabBuilder() {
+        return CreativeModeTab.builder();
+    }
+}
