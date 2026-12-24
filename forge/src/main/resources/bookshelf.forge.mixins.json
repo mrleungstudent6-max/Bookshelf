@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.darkhax.bookshelf.forge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "patch.loot.MixinLootPool"
+  ],
+  "client": [],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
