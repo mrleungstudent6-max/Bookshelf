@@ -1,0 +1,96 @@
+plugins {
+    id 'multiloader-loader'
+    id 'idea'
+    id 'eclipse'
+    id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
+}
+
+// Forge expects the classes and resources of a mod to be in the same directory.
+sourceSets.each {
+    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+
+    runs {
+        configureEach {
+            args '--mixin.config', "${mod_id}.mixins.json", '--mixin.config', "${mod_id}.forge.mixins.json"
+        }
+
+        register('client') {
+            workingDir = layout.projectDirectory.dir('runs/client')
+        }
+
+        register('server') {
+            workingDir = layout.projectDirectory.dir('runs/server')
+            args '--nogui'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
+
+tasks.named('jar') {
+    manifest {
+        attributes(['MixinConfigs': "${mod_id}.mixins.json,${mod_id}.forge.mixins.json"])
+    }
+}
+
+// CurseForge
+task publishCurseForge(type: net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+
+    apiToken = rootProject.findProperty('curse_auth')
+
+    var mainFile = upload(curse_project, tasks.jar)
+    mainFile.changelogType = 'markdown'
+    mainFile.changelog = rootProject.findProperty('mod_changelog')
+    mainFile.addJavaVersion('Java 21')
+    mainFile.releaseType = 'release'
+    mainFile.addModLoader('Forge')
+
+    if (rootProject.hasProperty('mod_client_only') && rootProject.findProperty('mod_client_only') == 'true') {
+        mainFile.addGameVersion('Client')
+    }
+    else {
+        mainFile.addGameVersion('Server', 'Client')
+    }
+
+    // Append Patreon Supporters
+    var patreonInfo = rootProject.findProperty('patreon')
+    if (patreonInfo) {
+        mainFile.changelog += "\n\nThis project is made possible by [Patreon](${patreonInfo.campaignUrl}?${mod_id}) support from players like you. Thank you!\n\n${patreonInfo.pledgeLog}"
+    }
+}
+
+// Modrinth
+modrinth {
+
+    var patreonInfo = rootProject.findProperty('patreon')
+    var changelogText = rootProject.findProperty('mod_changelog')
+
+    if (patreonInfo) {
+        changelogText += "\n\nThis project is made possible by [Patreon](${patreonInfo.campaignUrl}?${mod_id}) support from players like you. Thank you!\n\n${patreonInfo.pledgeLog}"
+    }
+
+    token.set(rootProject.findProperty('modrinth_auth'))
+    projectId.set(modrinth_project)
+    changelog = changelogText
+    versionName.set("${mod_name}-forge-${minecraft_version}-${version}")
+    versionType.set('release')
+    loaders = ["forge"]
+    gameVersions = ["${minecraft_version}"]
+    uploadFile.set(tasks.jar)
+}
