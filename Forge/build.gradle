@@ -7,7 +7,7 @@ buildscript {
     }
     dependencies {
         classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '5.1.+', changing: true
-        classpath group: 'org.spongepowered', name: 'mixingradle', version: '0.7-SNAPSHOT'
+        classpath group: 'org.spongepowered', name: 'mixingradle', version: '0.7.38'
         classpath group: 'net.darkhax.curseforgegradle', name: 'CurseForgeGradle', version: '1.0.7'
         classpath group: 'net.darkhax.tweedle', name: 'Tweedle', version: '1.0.5'
     }
@@ -67,10 +67,9 @@ minecraft {
 dependencies {
 
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    compileOnly project(":Common")
+    compileOnly project(path: ":Common", configuration: "namedElements")
 
-    implementation fg.deobf("mezz.jei:jei-1.18.1:${jei_version}")
-    implementation fg.deobf("curse.maven:catalogue-459701:${catalogue_version}")
+    implementation fg.deobf("mezz.jei:jei-1.18:${jei_version}")
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
