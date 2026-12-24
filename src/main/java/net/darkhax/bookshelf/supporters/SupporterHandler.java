@@ -24,13 +24,8 @@ import com.google.gson.annotations.Expose;
 import com.mojang.authlib.GameProfile;
 
 import net.darkhax.bookshelf.Bookshelf;
-import net.darkhax.bookshelf.util.ModUtils;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraft.world.entity.player.Player;
 
-@EventBusSubscriber(modid = Bookshelf.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class SupporterHandler {
     
     private static final String LOCATION = "https://darkhax.net/assets/supporters.json";
@@ -39,7 +34,7 @@ public class SupporterHandler {
     private static final List<Consumer<Supporter>> listeners = new ArrayList<>();
     
     @Nullable
-    public static Supporter getSupporterData (PlayerEntity player) {
+    public static Supporter getSupporterData (Player player) {
         
         return player != null ? getSupporterData(player.getGameProfile()) : null;
     }
@@ -56,8 +51,7 @@ public class SupporterHandler {
         return SUPPORTERS.get(id);
     }
     
-    @SubscribeEvent
-    public static void init (FMLCommonSetupEvent event) {
+    public static void init () {
         
         new Thread(SupporterHandler::load).start();
     }
@@ -67,7 +61,7 @@ public class SupporterHandler {
         if (listener != null) {
             
             listeners.add(listener);
-            Bookshelf.LOG.debug("Added supporter listener {} from mod {}.", listener.toString(), ModUtils.getActiveMod());
+            Bookshelf.LOG.debug("Added supporter listener {}.", listener.toString());
         }
         
         else {

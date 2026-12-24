@@ -8,60 +8,57 @@
 package net.darkhax.bookshelf.block.tileentity;
 
 import net.darkhax.bookshelf.util.WorldUtils;
-import net.minecraft.block.BlockState;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.network.IPacket;
-import net.minecraft.network.NetworkManager;
-import net.minecraft.network.play.server.SUpdateTileEntityPacket;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.tileentity.TileEntityType;
-import net.minecraft.util.LazyValue;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.server.ServerWorld;
-import net.minecraftforge.common.util.Constants.BlockFlags;
+import net.fabricmc.fabric.api.block.entity.BlockEntityClientSerializable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.LazyLoadedValue;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 
-public abstract class TileEntityBasic extends TileEntity {
+public abstract class TileEntityBasic extends BlockEntity implements BlockEntityClientSerializable {
     
-    private final LazyValue<ChunkPos> chunkPos;
+    /**
+     * Notify the neighbors, notify the clients, and render the block on the main thread.
+     */
+    private static final int UPDATE_FLAGS = 1 | 2 | 8;
     
-    public TileEntityBasic(TileEntityType<?> tileEntityType) {
+    private final LazyLoadedValue<ChunkPos> chunkPos;
+    
+    public TileEntityBasic(BlockEntityType<?> tileEntityType) {
         
         super(tileEntityType);
-        this.chunkPos = new LazyValue<>( () -> new ChunkPos(this.worldPosition));
+        this.chunkPos = new LazyLoadedValue<>( () -> new ChunkPos(this.worldPosition));
     }
     
     @Override
-    public void load (BlockState state, CompoundNBT dataTag) {
+    public void load (BlockState state, CompoundTag dataTag) {
         
         this.deserialize(dataTag);
         super.load(state, dataTag);
     }
     
     @Override
-    public CompoundNBT save (CompoundNBT dataTag) {
+    public CompoundTag save (CompoundTag dataTag) {
         
         this.serialize(dataTag);
         return super.save(dataTag);
     }
     
     @Override
-    public SUpdateTileEntityPacket getUpdatePacket () {
+    public CompoundTag toClientTag (CompoundTag dataTag) {
         
-        return new SUpdateTileEntityPacket(this.worldPosition, 0, this.getUpdateTag());
+        return this.save(dataTag);
     }
     
     @Override
-    public void onDataPacket (NetworkManager net, SUpdateTileEntityPacket packet) {
+    public void fromClientTag (CompoundTag dataTag) {
         
-        super.onDataPacket(net, packet);
-        this.deserialize(packet.getTag());
-    }
-    
-    @Override
-    public CompoundNBT getUpdateTag () {
-        
-        return this.save(super.getUpdateTag());
+        this.deserialize(dataTag);
     }
     
     /**
@@ -76,13 +73,13 @@ public abstract class TileEntityBasic extends TileEntity {
             
             this.setChanged();
             final BlockState state = this.getState();
-            this.level.sendBlockUpdated(this.worldPosition, state, state, BlockFlags.DEFAULT_AND_RERENDER);
+            this.level.sendBlockUpdated(this.worldPosition, state, state, UPDATE_FLAGS);
         }
         
-        else if (this.level instanceof ServerWorld) {
+        else if (this.level instanceof ServerLevel) {
             
-            final IPacket<?> packet = this.getUpdatePacket();
-            WorldUtils.sendToTracking((ServerWorld) this.level, this.getChunkPos(), packet, false);
+            final Packet<?> packet = this.getUpdatePacket();
+            WorldUtils.sendToTracking((ServerLevel) this.level, this.getChunkPos(), packet, false);
         }
     }
     
@@ -129,16 +126,16 @@ public abstract class TileEntityBasic extends TileEntity {
     }
     
     /**
-     * Handles the ability to write custom NBT values to a TileEntity.
+     * Handles the ability to write custom NBT values to a BlockEntity.
      *
-     * @param dataTag: The NBTTagCompound for the TileEntity.
+     * @param dataTag: The NBTTagCompound for the BlockEntity.
      */
-    public abstract void serialize (CompoundNBT dataTag);
+    public abstract void serialize (CompoundTag dataTag);
     
     /**
-     * Handles the ability to read custom NBT values from the TileEntity's NBTTagCompound.
+     * Handles the ability to read custom NBT values from the BlockEntity's NBTTagCompound.
      *
-     * @param dataTag: The NBTTagCompound for the TileEntity.
+     * @param dataTag: The NBTTagCompound for the BlockEntity.
      */
-    public abstract void deserialize (CompoundNBT dataTag);
+    public abstract void deserialize (CompoundTag dataTag);
 }

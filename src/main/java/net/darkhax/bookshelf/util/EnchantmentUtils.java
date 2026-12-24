@@ -7,9 +7,9 @@
  */
 package net.darkhax.bookshelf.util;
 
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 
 public final class EnchantmentUtils {
     
@@ -22,7 +22,7 @@ public final class EnchantmentUtils {
      */
     public static boolean isItemEnchantable (ItemStack itemStack) {
         
-        return itemStack.getItem().getItemEnchantability(itemStack) > 0 && (itemStack.getItem() == Items.BOOK || itemStack.getItem() == Items.ENCHANTED_BOOK || itemStack.isEnchantable());
+        return itemStack.getItem().getEnchantmentValue() > 0 && (itemStack.getItem() == Items.BOOK || itemStack.getItem() == Items.ENCHANTED_BOOK || itemStack.isEnchantable());
     }
     
     /**

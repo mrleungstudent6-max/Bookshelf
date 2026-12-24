@@ -1,23 +1,21 @@
 package net.darkhax.bookshelf.crafting.item;
 
-import java.util.stream.Stream;
 
-import com.google.gson.JsonElement;
+import java.util.Collections;
+
 import com.google.gson.JsonObject;
 
 import net.darkhax.bookshelf.serialization.Serializers;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.network.PacketBuffer;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionUtils;
-import net.minecraft.potion.Potions;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.IIngredientSerializer;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.Ingredient;
 
-public class IngredientPotion extends Ingredient {
+public class IngredientPotion extends IngredientCustom {
     
     public static final IngredientPotion.Serializer SERIALIZER = new IngredientPotion.Serializer();
     public static final Ingredient WATER_BOTTLE = new IngredientPotion(Items.POTION, Potions.WATER);
@@ -28,7 +26,7 @@ public class IngredientPotion extends Ingredient {
     
     public IngredientPotion(Item item, Potion potion) {
         
-        super(Stream.of(new Ingredient.SingleItemList(PotionUtils.setPotion(new ItemStack(item), potion))));
+        super(Collections.singletonList(PotionUtils.setPotion(new ItemStack(item), potion)));
         
         this.item = item;
         this.potion = potion;
@@ -41,31 +39,15 @@ public class IngredientPotion extends Ingredient {
     }
     
     @Override
-    public boolean isSimple () {
-        
-        return false;
-    }
-    
-    @Override
     public IIngredientSerializer<? extends Ingredient> getSerializer () {
         
         return IngredientPotion.SERIALIZER;
     }
     
-    @Override
-    public JsonElement toJson () {
-        
-        final JsonObject json = new JsonObject();
-        json.addProperty("type", CraftingHelper.getID(IngredientPotion.SERIALIZER).toString());
-        json.add("item", Serializers.ITEM.write(this.item));
-        json.add("potion", Serializers.POTION.write(this.potion));
-        return json;
-    }
-    
     static class Serializer implements IIngredientSerializer<IngredientPotion> {
         
         @Override
-        public IngredientPotion parse (PacketBuffer buffer) {
+        public IngredientPotion parse (FriendlyByteBuf buffer) {
             
             final Item item = Serializers.ITEM.read(buffer);
             final Potion potion = Serializers.POTION.read(buffer);
@@ -81,10 +63,17 @@ public class IngredientPotion extends Ingredient {
         }
         
         @Override
-        public void write (PacketBuffer buffer, IngredientPotion ingredient) {
+        public void write (FriendlyByteBuf buffer, IngredientPotion ingredient) {
             
-            Serializers.ITEM.write(ingredient.item);
-            Serializers.POTION.write(ingredient.potion);
+            Serializers.ITEM.write(buffer, ingredient.item);
+            Serializers.POTION.write(buffer, ingredient.potion);
+        }
+        
+        @Override
+        public void write (JsonObject json, IngredientPotion ingredient) {
+            
+            json.add("item", Serializers.ITEM.write(ingredient.item));
+            json.add("potion", Serializers.POTION.write(ingredient.potion));
         }
     }
 }

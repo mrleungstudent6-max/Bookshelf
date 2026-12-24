@@ -8,12 +8,13 @@
 package net.darkhax.bookshelf.block.tileentity;
 
 import net.darkhax.bookshelf.Bookshelf;
-import net.minecraft.tileentity.ITickableTileEntity;
-import net.minecraft.tileentity.TileEntityType;
+import net.minecraft.core.Registry;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.TickableBlockEntity;
 
-public abstract class TileEntityBasicTickable extends TileEntityBasic implements ITickableTileEntity {
+public abstract class TileEntityBasicTickable extends TileEntityBasic implements TickableBlockEntity {
     
-    public TileEntityBasicTickable(TileEntityType<?> tileEntityType) {
+    public TileEntityBasicTickable(BlockEntityType<?> tileEntityType) {
         
         super(tileEntityType);
     }
@@ -29,7 +30,7 @@ public abstract class TileEntityBasicTickable extends TileEntityBasic implements
             
             catch (final Exception exception) {
                 
-                Bookshelf.LOG.warn("A TileEntity with ID {} at {} in world {} failed a client update tick!", this.getType().getRegistryName(), this.getBlockPos(), this.getLevel().toString());
+                Bookshelf.LOG.warn("A TileEntity with ID {} at {} in world {} failed a client update tick!", Registry.BLOCK_ENTITY_TYPE.getKey(this.getType()), this.getBlockPos(), this.getLevel().toString());
                 Bookshelf.LOG.catching(exception);
             }
         }

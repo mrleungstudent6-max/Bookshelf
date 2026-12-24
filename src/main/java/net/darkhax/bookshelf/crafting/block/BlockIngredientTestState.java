@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Map;
 import java.util.Optional;
 
 import com.google.gson.JsonElement;
@@ -14,11 +14,12 @@ import com.google.gson.JsonParseException;
 
 import net.darkhax.bookshelf.Bookshelf;
 import net.darkhax.bookshelf.serialization.Serializers;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.network.PacketBuffer;
-import net.minecraft.state.Property;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.core.Registry;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 
 public class BlockIngredientTestState extends BlockIngredient {
     
@@ -83,13 +84,13 @@ public class BlockIngredientTestState extends BlockIngredient {
                     
                     else {
                         
-                        throw new JsonParseException("Could not resolve prop " + propValue.getKey() + " with value " + propValue.getValue().getAsString() + " for block " + block.getRegistryName());
+                        throw new JsonParseException("Could not resolve prop " + propValue.getKey() + " with value " + propValue.getValue().getAsString() + " for block " + Registry.BLOCK.getKey(block));
                     }
                 }
                 
                 else {
                     
-                    throw new JsonParseException("Block " + block.getRegistryName() + " has no property " + propValue.getKey());
+                    throw new JsonParseException("Block " + Registry.BLOCK.getKey(block) + " has no property " + propValue.getKey());
                 }
             }
             
@@ -122,14 +123,14 @@ public class BlockIngredientTestState extends BlockIngredient {
         }
         
         @Override
-        public BlockIngredientTestState read (PacketBuffer buf) {
+        public BlockIngredientTestState read (FriendlyByteBuf buf) {
             
             final List<BlockState> states = Serializers.BLOCK_STATE.readList(buf);
             return new BlockIngredientTestState(states);
         }
         
         @Override
-        public void write (PacketBuffer buf, BlockIngredientTestState ingredient) {
+        public void write (FriendlyByteBuf buf, BlockIngredientTestState ingredient) {
             
             Serializers.BLOCK_STATE.writeList(buf, ingredient.validStates);
         }

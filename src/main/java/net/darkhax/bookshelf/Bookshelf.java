@@ -12,6 +12,7 @@ import java.util.Random;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import net.darkhax.bookshelf.command.ArgumentTypeLootTable;
@@ -22,12 +23,15 @@ import net.darkhax.bookshelf.crafting.block.BlockIngredientCheckBlock;
 import net.darkhax.bookshelf.crafting.block.BlockIngredientCheckState;
 import net.darkhax.bookshelf.crafting.block.BlockIngredientCheckTag;
 import net.darkhax.bookshelf.crafting.block.BlockIngredientTestState;
+import net.darkhax.bookshelf.crafting.item.IngredientCompound;
 import net.darkhax.bookshelf.crafting.item.IngredientEnchantmentType;
 import net.darkhax.bookshelf.crafting.item.IngredientModid;
+import net.darkhax.bookshelf.crafting.item.IngredientNBT;
 import net.darkhax.bookshelf.crafting.item.IngredientPotion;
 import net.darkhax.bookshelf.crafting.item.IngredientToolType;
 import net.darkhax.bookshelf.crafting.predicate.ItemPredicateIngredient;
 import net.darkhax.bookshelf.crafting.predicate.ItemPredicateModid;
+import net.darkhax.bookshelf.crafting.predicate.ItemPredicates;
 import net.darkhax.bookshelf.crafting.recipes.ShapedRecipeDamaging;
 import net.darkhax.bookshelf.crafting.recipes.ShapelessRecipeDamage;
 import net.darkhax.bookshelf.crafting.recipes.smithing.SmithingRecipeEnchantment;
@@ -50,33 +54,35 @@ import net.darkhax.bookshelf.loot.condition.CheckSlimeChunk;
 import net.darkhax.bookshelf.loot.condition.CheckStructure;
 import net.darkhax.bookshelf.loot.condition.CheckVillage;
 import net.darkhax.bookshelf.loot.condition.EntityIsMob;
+import net.darkhax.bookshelf.loot.modifier.LootModifierManager;
 import net.darkhax.bookshelf.loot.modifier.ModifierAddItem;
 import net.darkhax.bookshelf.loot.modifier.ModifierClear;
 import net.darkhax.bookshelf.loot.modifier.ModifierConvert;
 import net.darkhax.bookshelf.loot.modifier.ModifierRecipe;
 import net.darkhax.bookshelf.loot.modifier.ModifierSilkTouch;
 import net.darkhax.bookshelf.registry.RegistryHelper;
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.command.CommandSource;
-import net.minecraft.command.Commands;
-import net.minecraft.command.arguments.ArgumentSerializer;
-import net.minecraft.enchantment.EnchantmentType;
-import net.minecraft.item.AxeItem;
-import net.minecraft.item.HoeItem;
-import net.minecraft.item.PickaxeItem;
-import net.minecraft.item.ShearsItem;
-import net.minecraft.item.ShovelItem;
-import net.minecraft.item.SwordItem;
-import net.minecraft.loot.LootConditionType;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.ToolType;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.darkhax.bookshelf.supporters.SupporterHandler;
+import net.darkhax.bookshelf.util.PlayerUtils;
+import net.darkhax.bookshelf.util.ServerUtils;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.tool.attribute.v1.FabricToolTags;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.synchronization.EmptyArgumentSerializer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.enchantment.EnchantmentCategory;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
-@Mod(Bookshelf.MOD_ID)
-public final class Bookshelf {
+public final class Bookshelf implements ModInitializer {
     
     public static Bookshelf instance;
     
@@ -94,29 +100,31 @@ public final class Bookshelf {
     
     private final RegistryHelper registry = new RegistryHelper(MOD_ID, LOG);
     
-    public final LootConditionType conditionIsMob;
-    public final LootConditionType conditionCheckVillage;
-    public final LootConditionType conditionCheckStructure;
-    public final LootConditionType conditionCheckSlimeChunk;
-    public final LootConditionType conditionCheckRarity;
-    public final LootConditionType conditionCheckRaid;
-    public final LootConditionType conditionCheckPower;
-    public final LootConditionType conditionCheckItem;
-    public final LootConditionType conditionCheckHarvestLevel;
-    public final LootConditionType conditionCheckEnergy;
-    public final LootConditionType conditionCheckEnchantability;
-    public final LootConditionType conditionCheckBiomeTag;
-    public final LootConditionType conditionCheckDimension;
+    public final LootItemConditionType conditionIsMob;
+    public final LootItemConditionType conditionCheckVillage;
+    public final LootItemConditionType conditionCheckStructure;
+    public final LootItemConditionType conditionCheckSlimeChunk;
+    public final LootItemConditionType conditionCheckRarity;
+    public final LootItemConditionType conditionCheckRaid;
+    public final LootItemConditionType conditionCheckPower;
+    public final LootItemConditionType conditionCheckItem;
+    public final LootItemConditionType conditionCheckHarvestLevel;
+    public final LootItemConditionType conditionCheckEnergy;
+    public final LootItemConditionType conditionCheckEnchantability;
+    public final LootItemConditionType conditionCheckBiomeTag;
+    public final LootItemConditionType conditionCheckDimension;
     
     public Bookshelf() {
         
+        instance = this;
+        
         // Commands
-        MinecraftForge.EVENT_BUS.addListener(this::registerCommands);
+        CommandRegistrationCallback.EVENT.register( (dispatcher, dedicated) -> this.registerCommands(dispatcher));
         
         // Command arguments
         this.registry.commands.registerCommandArgument("hand", ArgumentTypeHandOutput.class, new ArgumentTypeHandOutput.Serialzier());
-        this.registry.commands.registerCommandArgument("mod", ArgumentTypeMod.class, new ArgumentSerializer<>( () -> ArgumentTypeMod.INSTACE));
-        this.registry.commands.registerCommandArgument("loot", ArgumentTypeLootTable.class, new ArgumentSerializer<>( () -> ArgumentTypeLootTable.INSTACE));
+        this.registry.commands.registerCommandArgument("mod", ArgumentTypeMod.class, new EmptyArgumentSerializer<>( () -> ArgumentTypeMod.INSTACE));
+        this.registry.commands.registerCommandArgument("loot", ArgumentTypeLootTable.class, new EmptyArgumentSerializer<>( () -> ArgumentTypeLootTable.INSTACE));
         
         // Loot Modifier
         this.registry.lootModifiers.register(ModifierClear.SERIALIZER, "clear");
@@ -147,8 +155,8 @@ public final class Bookshelf {
         this.conditionCheckDimension = this.registry.lootConditions.register(CheckDimensionId.SERIALIZER, "check_dimension");
         
         // Item Predicates
-        ItemPredicate.register(new ResourceLocation("bookshelf", "modid"), ItemPredicateModid::fromJson);
-        ItemPredicate.register(new ResourceLocation("bookshelf", "ingredient"), ItemPredicateIngredient::fromJson);
+        ItemPredicates.register(new ResourceLocation("bookshelf", "modid"), ItemPredicateModid::fromJson);
+        ItemPredicates.register(new ResourceLocation("bookshelf", "ingredient"), ItemPredicateIngredient::fromJson);
         
         // Recipe Serializers
         this.registry.recipeSerializers.register(ShapedRecipeDamaging.SERIALIZER, "crafting_shaped_with_damage");
@@ -159,28 +167,30 @@ public final class Bookshelf {
         
         // Ingredients
         this.registry.ingredients.register("potion", IngredientPotion.SERIALIZER);
+        this.registry.ingredients.register("compound", IngredientCompound.SERIALIZER);
+        this.registry.ingredients.register("nbt", IngredientNBT.SERIALIZER);
         this.registry.ingredients.register("modid", IngredientModid.SERIALIZER);
-        this.registry.ingredients.register("any_axe", IngredientToolType.create(i -> i instanceof AxeItem, ToolType.AXE));
-        this.registry.ingredients.register("any_hoe", IngredientToolType.create(i -> i instanceof HoeItem, ToolType.HOE));
-        this.registry.ingredients.register("any_pickaxe", IngredientToolType.create(i -> i instanceof PickaxeItem, ToolType.PICKAXE));
-        this.registry.ingredients.register("any_shovel", IngredientToolType.create(i -> i instanceof ShovelItem, ToolType.SHOVEL));
-        this.registry.ingredients.register("any_sword", IngredientToolType.create(i -> i instanceof SwordItem, null));
+        this.registry.ingredients.register("any_axe", IngredientToolType.create(i -> i instanceof AxeItem, FabricToolTags.AXES));
+        this.registry.ingredients.register("any_hoe", IngredientToolType.create(i -> i instanceof HoeItem, FabricToolTags.HOES));
+        this.registry.ingredients.register("any_pickaxe", IngredientToolType.create(i -> i instanceof PickaxeItem, FabricToolTags.PICKAXES));
+        this.registry.ingredients.register("any_shovel", IngredientToolType.create(i -> i instanceof ShovelItem, FabricToolTags.SHOVELS));
+        this.registry.ingredients.register("any_sword", IngredientToolType.create(i -> i instanceof SwordItem, FabricToolTags.SWORDS));
         this.registry.ingredients.register("any_shear", IngredientToolType.create(i -> i instanceof ShearsItem, null));
         
-        this.registry.ingredients.register("enchant_armor", IngredientEnchantmentType.create(EnchantmentType.ARMOR));
-        this.registry.ingredients.register("enchant_armor_feet", IngredientEnchantmentType.create(EnchantmentType.ARMOR_FEET));
-        this.registry.ingredients.register("enchant_armor_legs", IngredientEnchantmentType.create(EnchantmentType.ARMOR_LEGS));
-        this.registry.ingredients.register("enchant_armor_chest", IngredientEnchantmentType.create(EnchantmentType.ARMOR_CHEST));
-        this.registry.ingredients.register("enchant_armor_head", IngredientEnchantmentType.create(EnchantmentType.ARMOR_HEAD));
-        this.registry.ingredients.register("enchant_weapon", IngredientEnchantmentType.create(EnchantmentType.WEAPON));
-        this.registry.ingredients.register("enchant_digger", IngredientEnchantmentType.create(EnchantmentType.DIGGER));
-        this.registry.ingredients.register("enchant_fishing_rod", IngredientEnchantmentType.create(EnchantmentType.FISHING_ROD));
-        this.registry.ingredients.register("enchant_trident", IngredientEnchantmentType.create(EnchantmentType.TRIDENT));
-        this.registry.ingredients.register("enchant_breakable", IngredientEnchantmentType.create(EnchantmentType.BREAKABLE));
-        this.registry.ingredients.register("enchant_bow", IngredientEnchantmentType.create(EnchantmentType.BOW));
-        this.registry.ingredients.register("enchant_wearable", IngredientEnchantmentType.create(EnchantmentType.WEARABLE));
-        this.registry.ingredients.register("enchant_crossbow", IngredientEnchantmentType.create(EnchantmentType.CROSSBOW));
-        this.registry.ingredients.register("enchant_vanishable", IngredientEnchantmentType.create(EnchantmentType.VANISHABLE));
+        this.registry.ingredients.register("enchant_armor", IngredientEnchantmentType.create(EnchantmentCategory.ARMOR));
+        this.registry.ingredients.register("enchant_armor_feet", IngredientEnchantmentType.create(EnchantmentCategory.ARMOR_FEET));
+        this.registry.ingredients.register("enchant_armor_legs", IngredientEnchantmentType.create(EnchantmentCategory.ARMOR_LEGS));
+        this.registry.ingredients.register("enchant_armor_chest", IngredientEnchantmentType.create(EnchantmentCategory.ARMOR_CHEST));
+        this.registry.ingredients.register("enchant_armor_head", IngredientEnchantmentType.create(EnchantmentCategory.ARMOR_HEAD));
+        this.registry.ingredients.register("enchant_weapon", IngredientEnchantmentType.create(EnchantmentCategory.WEAPON));
+        this.registry.ingredients.register("enchant_digger", IngredientEnchantmentType.create(EnchantmentCategory.DIGGER));
+        this.registry.ingredients.register("enchant_fishing_rod", IngredientEnchantmentType.create(EnchantmentCategory.FISHING_ROD));
+        this.registry.ingredients.register("enchant_trident", IngredientEnchantmentType.create(EnchantmentCategory.TRIDENT));
+        this.registry.ingredients.register("enchant_breakable", IngredientEnchantmentType.create(EnchantmentCategory.BREAKABLE));
+        this.registry.ingredients.register("enchant_bow", IngredientEnchantmentType.create(EnchantmentCategory.BOW));
+        this.registry.ingredients.register("enchant_wearable", IngredientEnchantmentType.create(EnchantmentCategory.WEARABLE));
+        this.registry.ingredients.register("enchant_crossbow", IngredientEnchantmentType.create(EnchantmentCategory.CROSSBOW));
+        this.registry.ingredients.register("enchant_vanishable", IngredientEnchantmentType.create(EnchantmentCategory.VANISHABLE));
         
         // Block Ingredients
         BlockIngredient.register(BlockIngredientAny.SERIALIZER, BlockIngredientAny.ID);
@@ -189,16 +199,25 @@ public final class Bookshelf {
         BlockIngredient.register(BlockIngredientCheckTag.SERIALIZER, BlockIngredientCheckTag.ID);
         BlockIngredient.register(BlockIngredientTestState.SERIALIZER, BlockIngredientTestState.ID);
         
-        this.registry.initialize(FMLJavaModLoadingContext.get().getModEventBus());
     }
     
-    private void registerCommands (RegisterCommandsEvent event) {
+    @Override
+    public void onInitialize () {
         
-        final LiteralArgumentBuilder<CommandSource> root = Commands.literal("bookshelf");
+        ServerUtils.init();
+        PlayerUtils.init();
+        this.registry.initialize();
+        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(LootModifierManager.INSTANCE);
+        SupporterHandler.init();
+    }
+    
+    private void registerCommands (CommandDispatcher<CommandSourceStack> dispatcher) {
+        
+        final LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("bookshelf");
         new CommandHand(root);
         new CommandTranslate(root);
         new CommandLootChest(root);
         
-        event.getDispatcher().register(root);
+        dispatcher.register(root);
     }
 }

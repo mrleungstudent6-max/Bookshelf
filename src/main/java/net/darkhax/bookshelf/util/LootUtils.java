@@ -8,36 +8,22 @@
 package net.darkhax.bookshelf.util;
 
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
 
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableList;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.loot.LootContext;
-import net.minecraft.loot.LootEntry;
-import net.minecraft.loot.LootParameters;
-import net.minecraft.loot.LootPool;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.conditions.ILootCondition;
-import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public final class LootUtils {
-    
-    /**
-     * Maps a list of loot pools using their names.
-     *
-     * @param pools The pools to map.
-     * @return An immutable map of loot pools.
-     */
-    public static Map<String, LootPool> mapPools (List<LootPool> pools) {
-        
-        return ImmutableMap.copyOf(pools.stream().collect(Collectors.toMap(LootPool::getName, p -> p)));
-    }
     
     /**
      * Gets all loot pools within a table.
@@ -47,7 +33,7 @@ public final class LootUtils {
      */
     public static List<LootPool> getPools (LootTable table) {
         
-        return ObfuscationReflectionHelper.getPrivateValue(LootTable.class, table, "pools");
+        return ImmutableList.copyOf(table.pools);
     }
     
     /**
@@ -56,9 +42,9 @@ public final class LootUtils {
      * @param pool The loot pool to pull from.
      * @return The list of entries within the pool.
      */
-    public static List<LootEntry> getEntries (LootPool pool) {
+    public static List<LootPoolEntryContainer> getEntries (LootPool pool) {
         
-        return ObfuscationReflectionHelper.getPrivateValue(LootPool.class, pool, "entries");
+        return ImmutableList.copyOf(pool.entries);
     }
     
     /**
@@ -67,9 +53,9 @@ public final class LootUtils {
      * @param pool The loot pool to pull from.
      * @return The list of loot conditions.
      */
-    public static List<ILootCondition> getConditions (LootPool pool) {
+    public static List<LootItemCondition> getConditions (LootPool pool) {
         
-        return ObfuscationReflectionHelper.getPrivateValue(LootPool.class, pool, "conditions");
+        return ImmutableList.copyOf(pool.conditions);
     }
     
     /**
@@ -83,16 +69,16 @@ public final class LootUtils {
     @Nullable
     public static ItemStack getItemContext (LootContext ctx) {
         
-        ItemStack stack = ctx.getParamOrNull(LootParameters.TOOL);
+        ItemStack stack = ctx.getParamOrNull(LootContextParams.TOOL);
         
         // In some cases like killing an entity the tool is null rather than ItemStack.EMPTY.
         if (stack == null) {
             
-            Entity killer = ctx.getParamOrNull(LootParameters.KILLER_ENTITY);
+            Entity killer = ctx.getParamOrNull(LootContextParams.KILLER_ENTITY);
             
             if (killer == null) {
                 
-                killer = ctx.getParamOrNull(LootParameters.DIRECT_KILLER_ENTITY);
+                killer = ctx.getParamOrNull(LootContextParams.DIRECT_KILLER_ENTITY);
             }
             
             if (killer instanceof LivingEntity) {
@@ -102,5 +88,19 @@ public final class LootUtils {
         }
         
         return stack;
+    }
+    
+    /**
+     * Creates a builder that starts with everything from an existing context.
+     *
+     * @param context The context to copy.
+     * @return A builder containing the same values as the context.
+     */
+    public static LootContext.Builder copyContext (LootContext context) {
+        
+        final LootContext.Builder builder = new LootContext.Builder(context.getLevel()).withRandom(context.getRandom()).withLuck(context.getLuck());
+        builder.params.putAll(context.params);
+        builder.dynamicDrops.putAll(context.dynamicDrops);
+        return builder;
     }
 }

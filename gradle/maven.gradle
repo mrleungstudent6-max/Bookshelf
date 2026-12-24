@@ -30,10 +30,10 @@ if (canLoad) {
                 artifactId project.archivesBaseName
 
                 // Base mod archive.
-                artifact jar
+                artifact remapJar
                 
                 // Adds the sources as an artifact.
-                artifact project.sourcesJar {
+                artifact project.remapSourcesJar {
                     classifier 'sources'
                 }
 

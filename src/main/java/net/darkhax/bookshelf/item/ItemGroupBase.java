@@ -9,16 +9,18 @@ package net.darkhax.bookshelf.item;
 
 import java.util.function.Supplier;
 
-import net.minecraft.block.Block;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemStack;
+import net.fabricmc.fabric.api.client.itemgroup.FabricItemGroupBuilder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 
 /**
  * A basic creative tab class that can be used to quickly create a new creative tab for your
  * mod.
  */
-public class ItemGroupBase extends ItemGroup {
+public class ItemGroupBase extends CreativeModeTab {
     
     /**
      * A supplier for the icon of the creative tab.
@@ -36,14 +38,14 @@ public class ItemGroupBase extends ItemGroup {
     }
     
     /**
-     * The base constructor for creating a new ItemGroup.
+     * The base constructor for creating a new CreativeModeTab.
      *
      * @param label The translation string used for the name of the group.
      * @param iconSupplier A supplier for the icon stack.
      */
     public ItemGroupBase(String label, Supplier<ItemStack> iconSupplier) {
         
-        super(label);
+        super(allocateId(), label);
         this.iconSupplier = iconSupplier;
     }
     
@@ -51,5 +53,15 @@ public class ItemGroupBase extends ItemGroup {
     public ItemStack makeIcon () {
         
         return this.iconSupplier.get();
+    }
+    
+    /**
+     * The vanilla array of item groups has a fixed size. Fabric API will make it larger when a
+     * group is built, and then the new group takes the place of the one that was built.
+     */
+    private static int allocateId () {
+        
+        FabricItemGroupBuilder.build(new ResourceLocation("bookshelf", "placeholder"), () -> ItemStack.EMPTY);
+        return TABS.length - 1;
     }
 }

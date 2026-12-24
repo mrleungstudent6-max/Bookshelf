@@ -2,8 +2,11 @@ package net.darkhax.bookshelf.registry;
 
 import org.apache.logging.log4j.Logger;
 
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
+
+@Environment(EnvType.CLIENT)
 public class RegistryHelperClient extends RegistryHelper {
     
     public final SpriteRegistry sprites;
@@ -15,10 +18,10 @@ public class RegistryHelperClient extends RegistryHelper {
     }
     
     @Override
-    public void initialize (IEventBus modBus) {
+    public void initialize () {
         
-        super.initialize(modBus);
+        super.initialize();
         
-        this.sprites.initialize(modBus);
+        this.sprites.initialize();
     }
 }

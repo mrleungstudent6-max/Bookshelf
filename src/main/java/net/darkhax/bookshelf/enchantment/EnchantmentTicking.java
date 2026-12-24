@@ -10,14 +10,12 @@ package net.darkhax.bookshelf.enchantment;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.EnchantmentType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.inventory.EquipmentSlotType;
-import net.minecraft.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentCategory;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 /**
  * An enchantment with hooks for when the user and enchanted items tick.
@@ -32,18 +30,12 @@ public class EnchantmentTicking extends Enchantment {
     /**
      * A copy of the slots, vanilla doesn't expose this normally.
      */
-    private final EquipmentSlotType[] validSlots;
+    private final EquipmentSlot[] validSlots;
     
-    public EnchantmentTicking(Rarity rarity, EnchantmentType type, EquipmentSlotType... slots) {
+    public EnchantmentTicking(Rarity rarity, EnchantmentCategory type, EquipmentSlot... slots) {
         
         super(rarity, type, slots);
         this.validSlots = slots;
-        
-        // If no ticking enchantments have been registered, register the event listener.
-        if (tickingEnchantments.isEmpty()) {
-            
-            MinecraftForge.EVENT_BUS.addListener(EnchantmentTicking::handleTickingEnchantments);
-        }
         
         // Track the enchantment.
         tickingEnchantments.add(this);
@@ -70,16 +62,16 @@ public class EnchantmentTicking extends Enchantment {
      * @param item The item stack instance.
      * @param slot The slot the item is in.
      */
-    public void onItemTick (LivingEntity user, int level, ItemStack item, EquipmentSlotType slot) {
+    public void onItemTick (LivingEntity user, int level, ItemStack item, EquipmentSlot slot) {
         
     }
     
     /**
      * Calculates the total enchantment level and handles ticking the ticking enchantments.
      *
-     * @param event LivingUpdateEvent passed in by Forge.
+     * @param entity The entity that is being updated.
      */
-    private static void handleTickingEnchantments (LivingUpdateEvent event) {
+    public static void tickEnchantments (LivingEntity entity) {
         
         // Iterate all the constructed ticking enchantments
         for (final EnchantmentTicking tickingEnch : tickingEnchantments) {
@@ -88,21 +80,21 @@ public class EnchantmentTicking extends Enchantment {
             int totalLevel = 0;
             
             // Check all equipment to count up their levels.
-            for (final EquipmentSlotType validSlot : tickingEnch.validSlots) {
+            for (final EquipmentSlot validSlot : tickingEnch.validSlots) {
                 
                 // Get the item and add to the total level
-                final ItemStack stack = event.getEntityLiving().getItemBySlot(validSlot);
+                final ItemStack stack = entity.getItemBySlot(validSlot);
                 final int level = EnchantmentHelper.getItemEnchantmentLevel(tickingEnch, stack);
                 
                 if (level > 0) {
                     
                     totalLevel += level;
-                    tickingEnch.onItemTick(event.getEntityLiving(), level, stack, validSlot);
+                    tickingEnch.onItemTick(entity, level, stack, validSlot);
                 }
             }
             
             // Tick the enchantment with the user and their total level.
-            tickingEnch.onUserTick(event.getEntityLiving(), totalLevel);
+            tickingEnch.onUserTick(entity, totalLevel);
         }
     }
 }

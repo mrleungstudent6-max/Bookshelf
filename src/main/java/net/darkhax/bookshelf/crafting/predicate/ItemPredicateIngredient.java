@@ -1,12 +1,11 @@
 package net.darkhax.bookshelf.crafting.predicate;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.util.JSONUtils;
-import net.minecraftforge.common.crafting.CraftingHelper;
+import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 
 public class ItemPredicateIngredient extends ItemPredicate {
     
@@ -25,7 +24,16 @@ public class ItemPredicateIngredient extends ItemPredicate {
     
     public static ItemPredicate fromJson (JsonObject json) {
         
-        final JsonObject ingredientObj = JSONUtils.getAsJsonObject(json, "ingredient");
-        return new ItemPredicateIngredient(CraftingHelper.getIngredient(ingredientObj));
+        final JsonElement ingredientObj = json.get("ingredient");
+        return new ItemPredicateIngredient(Ingredient.fromJson(ingredientObj));
+    }
+    
+    @Override
+    public JsonElement serializeToJson () {
+        
+        final JsonObject json = new JsonObject();
+        json.addProperty("type", "bookshelf:ingredient");
+        json.add("ingredient", this.ingredient.toJson());
+        return json;
     }
 }

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "${modId}",
+  "version": "${version}",
+  "name": "${modName}",
+  "description": "${modDescription}",
+  "authors": [
+    "${modAuthor}"
+  ],
+  "contact": {
+    "homepage": "${modHomepage}",
+    "sources": "${modSource}",
+    "issues": "${modIssues}"
+  },
+  "license": "LGPL-2.1-only",
+  "icon": "mod_logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.darkhax.bookshelf.Bookshelf"
+    ]
+  },
+  "mixins": [
+    "${modId}.mixins.json"
+  ],
+  "accessWidener": "${modId}.accesswidener",
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "fabric": ">=${fabricVersion}",
+    "minecraft": "${mcVersion}",
+    "java": ">=8"
+  }
+}

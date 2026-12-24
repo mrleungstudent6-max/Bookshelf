@@ -2,10 +2,10 @@ package net.darkhax.bookshelf.lib;
 
 import com.google.common.primitives.Ints;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.I18n;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.client.resources.language.I18n;
 
 public enum MoonPhase {
     
@@ -49,13 +49,13 @@ public enum MoonPhase {
         return MoonPhase.values()[Ints.constrainToRange(phase, 0, 7)];
     }
     
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public String getPhaseName () {
         
         return I18n.get("moon.phase." + this.key + ".name");
     }
     
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static MoonPhase getCurrentPhase () {
         
         return getPhase(Minecraft.getInstance().level.getMoonPhase());

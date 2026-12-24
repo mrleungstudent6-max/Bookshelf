@@ -1,37 +1,54 @@
 package net.darkhax.bookshelf.loot.condition;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Function;
+
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 
 import net.darkhax.bookshelf.Bookshelf;
-import net.minecraft.advancements.criterion.MinMaxBounds.IntBound;
-import net.minecraft.loot.ILootSerializer;
-import net.minecraft.loot.LootConditionType;
-import net.minecraft.loot.LootContext;
-import net.minecraft.loot.LootParameters;
-import net.minecraft.loot.conditions.ILootCondition;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.vector.Vector3d;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraft.advancements.critereon.MinMaxBounds.Ints;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * This loot condition checks if the block of the loot generation has a certain amount of forge
+ * This loot condition checks if the block of the loot generation has a certain amount of
  * energy stored within it.
  */
-public class CheckEnergy implements ILootCondition {
+public class CheckEnergy implements LootItemCondition {
     
     /**
      * The serializer for this function.
      */
     public static final Serializer SERIALIZER = new Serializer();
     
-    private final IntBound energy;
+    /**
+     * Minecraft 1.16.5 has no common energy system for Fabric. Mods can add providers here to
+     * make the energy held by their blocks available to the condition.
+     */
+    private static final List<Function<BlockEntity, Integer>> PROVIDERS = new CopyOnWriteArrayList<>();
     
-    public CheckEnergy(IntBound energy) {
+    private final Ints energy;
+    
+    /**
+     * Adds a way to read the energy that is stored in a block.
+     *
+     * @param provider A function that gets the stored energy, or null if it does not know how
+     *        to handle the block.
+     */
+    public static void addProvider (Function<BlockEntity, Integer> provider) {
+        
+        PROVIDERS.add(provider);
+    }
+    
+    public CheckEnergy(Ints energy) {
         
         this.energy = energy;
     }
@@ -39,20 +56,22 @@ public class CheckEnergy implements ILootCondition {
     @Override
     public boolean test (LootContext ctx) {
         
-        final Vector3d pos = ctx.getParamOrNull(LootParameters.ORIGIN);
+        final Vec3 pos = ctx.getParamOrNull(LootContextParams.ORIGIN);
         
         if (pos != null) {
             
-            final TileEntity tile = ctx.getLevel().getBlockEntity(new BlockPos(pos));
+            final BlockEntity tile = ctx.getLevel().getBlockEntity(new BlockPos(pos));
             
             if (tile != null) {
                 
-                final LazyOptional<IEnergyStorage> energyCap = tile.getCapability(CapabilityEnergy.ENERGY);
-                final IEnergyStorage energyStorage = energyCap.orElse(null);
-                
-                if (energyStorage != null) {
+                for (final Function<BlockEntity, Integer> provider : PROVIDERS) {
                     
-                    return this.energy.matches(energyStorage.getEnergyStored());
+                    final Integer stored = provider.apply(tile);
+                    
+                    if (stored != null) {
+                        
+                        return this.energy.matches(stored);
+                    }
                 }
             }
         }
@@ -61,12 +80,12 @@ public class CheckEnergy implements ILootCondition {
     }
     
     @Override
-    public LootConditionType getType () {
+    public LootItemConditionType getType () {
         
         return Bookshelf.instance.conditionCheckEnergy;
     }
     
-    static class Serializer implements ILootSerializer<CheckEnergy> {
+    static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<CheckEnergy> {
         
         @Override
         public void serialize (JsonObject json, CheckEnergy value, JsonSerializationContext context) {
@@ -77,7 +96,7 @@ public class CheckEnergy implements ILootCondition {
         @Override
         public CheckEnergy deserialize (JsonObject json, JsonDeserializationContext context) {
             
-            return new CheckEnergy(IntBound.fromJson(json));
+            return new CheckEnergy(Ints.fromJson(json.has("value") ? json.get("value") : json));
         }
     }
 }

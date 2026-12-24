@@ -11,7 +11,7 @@
  | curse_project      | true     | String | The project ID to upload to.                                                      | 238222                               |
  | curse_auth         | true     | String | An API token for CurseForge's API.                                                | 25352f25-02fd-4714-9d8a-9a138f96a3bf |
  | curse_release_type | false    | String | The release type. Accepts alpha, beta, and release. Defaults to alpha.            | beta                                 |
- | curse_versions     | false    | String | A list of game versions separated by ", ". Has limited support for autodetection. | 1.12.2, 1.16.5, forge, Java 14       |
+ | curse_versions     | false    | String | A list of game versions separated by ", ". Has limited support for autodetection. | 1.12.2, 1.16.5, fabric, Java 8       |
  | curse_requirements | false    | String | A list of required projects by ID separated by ", ".                              | 238222, 324333                       |
  | curse_optionals    | false    | String | A list of optional projects by ID separated by ", ".                              | 238222, 324333                       |
  
@@ -100,7 +100,7 @@ curseforge {
                 addGameVersion 'Java 16'
             }
 
-            mainArtifact(jar) {
+            mainArtifact(remapJar) {
             
                 if (project.hasProperty('curse_requirements') || project.hasProperty('curse_optionals')) {
                 

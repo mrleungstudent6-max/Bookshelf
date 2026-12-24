@@ -12,101 +12,120 @@ import java.util.Random;
 import javax.annotation.Nullable;
 
 import net.darkhax.bookshelf.Bookshelf;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.ISidedInventory;
-import net.minecraft.inventory.ISidedInventoryProvider;
-import net.minecraft.inventory.container.Container;
-import net.minecraft.inventory.container.PlayerContainer;
-import net.minecraft.inventory.container.WorkbenchContainer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.Direction;
-import net.minecraft.util.NonNullList;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.CapabilityItemHandler;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.wrapper.EmptyHandler;
-import net.minecraftforge.items.wrapper.SidedInvWrapper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.WorldlyContainerHolder;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class InventoryUtils {
     
     /**
-     * Gets an inventory from a position within the world. If no tile exists or the tile does
-     * not have the inventory capability the empty inventory handler will be returned.
+     * Returned when a position does not have an inventory.
+     */
+    public static final Container EMPTY = new SimpleContainer(0);
+    
+    /**
+     * Gets an inventory from a position within the world. If no inventory exists the empty
+     * inventory will be returned. Both halves of a double chest are included.
      *
      * @param world The world instance.
-     * @param pos The position of the expected tile entity.
-     * @param side The side to access the inventory from.
-     * @return The inventory handler. Will be empty if none was found.
+     * @param pos The position of the expected inventory.
+     * @param side The side to access the inventory from. An inventory that has no slots for the
+     *        side is treated as if it does not exist.
+     * @return The inventory. Will be empty if none was found.
      */
-    public static IItemHandler getInventory (World world, BlockPos pos, Direction side) {
+    public static Container getInventory (Level world, BlockPos pos, @Nullable Direction side) {
         
-        final TileEntity tileEntity = world.getBlockEntity(pos);
+        final BlockState state = world.getBlockState(pos);
+        final Block block = state.getBlock();
+        final BlockEntity tileEntity = world.getBlockEntity(pos);
+        Container inventory = null;
         
-        if (tileEntity != null) {
+        // Some blocks like composters are not tile entities.
+        if (block instanceof WorldlyContainerHolder) {
             
-            final LazyOptional<IItemHandler> inventoryCap = tileEntity.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, side);
-            return inventoryCap.orElse(EmptyHandler.INSTANCE);
+            inventory = ((WorldlyContainerHolder) block).getContainer(state, world, pos);
         }
         
-        else {
+        else if (block instanceof ChestBlock && tileEntity instanceof ChestBlockEntity) {
             
-            // Some blocks like composters are not tile entities so their inv can not be
-            // accessed through the normal capability system.
-            final BlockState state = world.getBlockState(pos);
-            
-            if (state.getBlock() instanceof ISidedInventoryProvider) {
-                
-                final ISidedInventoryProvider inventoryProvider = (ISidedInventoryProvider) state.getBlock();
-                final ISidedInventory inventory = inventoryProvider.getContainer(state, world, pos);
-                
-                if (inventory != null) {
-                    
-                    return new SidedInvWrapper(inventory, side);
-                }
-            }
+            inventory = ChestBlock.getContainer((ChestBlock) block, state, world, pos, true);
         }
         
-        return EmptyHandler.INSTANCE;
+        else if (tileEntity instanceof Container) {
+            
+            inventory = (Container) tileEntity;
+        }
+        
+        if (inventory instanceof WorldlyContainer && side != null && ((WorldlyContainer) inventory).getSlotsForFace(side).length == 0) {
+            
+            return EMPTY;
+        }
+        
+        return inventory != null ? inventory : EMPTY;
     }
     
     /**
-     * Checks if a position has an inventory. The empty inventory handler will be considered
-     * invalid.
+     * Checks if a position has an inventory. The empty inventory will be considered invalid.
      *
      * @param world The world instance.
-     * @param pos The position of the expected tile entity.
+     * @param pos The position of the expected inventory.
      * @param side The side to access the inventory from.
      * @return Whether or not the inventory exists.
      */
-    public static boolean hasInventory (World world, BlockPos pos, Direction side) {
+    public static boolean hasInventory (Level world, BlockPos pos, @Nullable Direction side) {
         
-        final IItemHandler handler = getInventory(world, pos, side);
-        return handler != null && handler != EmptyHandler.INSTANCE;
+        return getInventory(world, pos, side) != EMPTY;
     }
     
     /**
-     * Gets the container backing a CraftingInventory. This is normally private however it has
+     * Gives an item to a player. The parts that don't fit in the inventory are dropped.
+     *
+     * @param player The player to give the item to.
+     * @param stack The item to give.
+     */
+    public static void giveItem (Player player, ItemStack stack) {
+        
+        if (!player.inventory.add(stack) || !stack.isEmpty()) {
+            
+            player.drop(stack, false);
+        }
+        
+        player.inventoryMenu.broadcastChanges();
+    }
+    
+    /**
+     * Gets the container backing a CraftingContainer. This is normally private however it has
      * been made accessible through an access transformer.
      *
      * @param craftingInv The crafting inventory.
      * @return The container backing the crafting inventory.
      */
     @Nullable
-    public static Container getCraftingContainer (CraftingInventory craftingInv) {
+    public static AbstractContainerMenu getCraftingContainer (CraftingContainer craftingInv) {
         
         return craftingInv.menu;
     }
     
     @Nullable
-    public static PlayerEntity getCraftingPlayer (IInventory inventory) {
+    public static Player getCraftingPlayer (Container inventory) {
         
         return getCraftingPlayer(inventory, null);
     }
@@ -121,25 +140,25 @@ public class InventoryUtils {
      * @return The player that was found. This may be null if no player could be found.
      */
     @Nullable
-    public static PlayerEntity getCraftingPlayer (IInventory inventory, World world) {
+    public static Player getCraftingPlayer (Container inventory, Level world) {
         
-        if (inventory instanceof PlayerInventory) {
+        if (inventory instanceof Inventory) {
             
-            return ((PlayerInventory) inventory).player;
+            return ((Inventory) inventory).player;
         }
         
-        else if (inventory instanceof CraftingInventory) {
+        else if (inventory instanceof CraftingContainer) {
             
-            final Container container = getCraftingContainer((CraftingInventory) inventory);
+            final AbstractContainerMenu container = getCraftingContainer((CraftingContainer) inventory);
             
-            if (container instanceof WorkbenchContainer) {
+            if (container instanceof CraftingMenu) {
                 
-                return ((WorkbenchContainer) container).player;
+                return ((CraftingMenu) container).player;
             }
             
-            else if (container instanceof PlayerContainer) {
+            else if (container instanceof InventoryMenu) {
                 
-                return ((PlayerContainer) container).owner;
+                return ((InventoryMenu) container).owner;
             }
         }
         
@@ -160,7 +179,7 @@ public class InventoryUtils {
      * @param damageAmount The amount of damage to set on the item.
      * @return The list of items being kept.
      */
-    public static NonNullList<ItemStack> keepDamageableItems (CraftingInventory inv, NonNullList<ItemStack> keptItems, boolean ignoreUnbreaking, int damageAmount) {
+    public static NonNullList<ItemStack> keepDamageableItems (CraftingContainer inv, NonNullList<ItemStack> keptItems, boolean ignoreUnbreaking, int damageAmount) {
         
         for (int i = 0; i < keptItems.size(); i++) {
             
@@ -170,7 +189,7 @@ public class InventoryUtils {
             if (stack.getItem().canBeDepleted() || stack.hasTag() && stack.getTag().getBoolean("Unbreakable")) {
                 
                 @Nullable
-                final PlayerEntity player = InventoryUtils.getCraftingPlayer(inv);
+                final Player player = InventoryUtils.getCraftingPlayer(inv);
                 final Random random = player != null ? player.getRandom() : Bookshelf.RANDOM;
                 final ItemStack retainedStack = stack.copy();
                 
@@ -189,10 +208,12 @@ public class InventoryUtils {
                     
                     // Attempts to damage the item, taking things like the unbreaking
                     // enchantment into consideration.
-                    retainedStack.hurt(damageAmount, random, player instanceof ServerPlayerEntity ? (ServerPlayerEntity) player : null);
+                    retainedStack.hurt(damageAmount, random, player instanceof ServerPlayer ? (ServerPlayer) player : null);
                 }
                 
-                keptItems.set(i, retainedStack);
+                // Items that have used up all of their durability are broken.
+                final boolean isBroken = retainedStack.isDamageableItem() && retainedStack.getDamageValue() >= retainedStack.getMaxDamage();
+                keptItems.set(i, isBroken ? ItemStack.EMPTY : retainedStack);
             }
         }
         

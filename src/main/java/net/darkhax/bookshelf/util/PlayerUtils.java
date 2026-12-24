@@ -8,6 +8,7 @@
 package net.darkhax.bookshelf.util;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -15,42 +16,51 @@ import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
+import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 
 import net.darkhax.bookshelf.entity.BookshelfFakePlayer;
+import net.darkhax.bookshelf.entity.FakePlayer;
 import net.darkhax.bookshelf.lib.function.LazyWeakReference;
 import net.darkhax.bookshelf.lib.function.NonNullSupplier;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.player.ClientPlayerEntity;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.inventory.EquipmentSlotType;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.server.ServerWorld;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.common.util.FakePlayerFactory;
-import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 public final class PlayerUtils {
     
+    private static final Map<GameProfile, FakePlayer> FAKE_PLAYERS = new HashMap<>();
+    
     /**
-     * A simple check to make sure that an PlayerEntity actually exists.
+     * Starts removing fake players when their world is unloaded. This is called by Bookshelf.
+     */
+    public static void init () {
+        
+        ServerWorldEvents.UNLOAD.register( (server, world) -> FAKE_PLAYERS.values().removeIf(player -> player.level == world));
+    }
+    
+    /**
+     * A simple check to make sure that an Player actually exists.
      *
-     * @param player: The instance of PlayerEntity to check.
+     * @param player: The instance of Player to check.
      * @return boolean: If the player exists true will be returned. If they don't false will be
      *         returned.
      */
     public static boolean isPlayerReal (Entity player) {
         
-        return player != null && player.level != null && player.getClass() == ServerPlayerEntity.class;
+        return player != null && player.level != null && player.getClass() == ServerPlayer.class;
     }
     
     /**
@@ -71,7 +81,7 @@ public final class PlayerUtils {
      * @param item The item to check for.
      * @return Whether or not the player has the item in their inventory.
      */
-    public static boolean playerHasItem (PlayerEntity player, Item item) {
+    public static boolean playerHasItem (Player player, Item item) {
         
         for (final ItemStack stack : player.inventory.items) {
             if (stack != null && stack.getItem().equals(item)) {
@@ -79,7 +89,7 @@ public final class PlayerUtils {
             }
         }
         
-        for (final EquipmentSlotType slotType : EquipmentSlotType.values()) {
+        for (final EquipmentSlot slotType : EquipmentSlot.values()) {
             
             if (player.getItemBySlot(slotType).getItem() == item) {
                 
@@ -97,7 +107,7 @@ public final class PlayerUtils {
      * @param item The item to look for.
      * @return A list of all matching item stacks.
      */
-    public static List<ItemStack> getStacksFromPlayer (PlayerEntity player, Item item) {
+    public static List<ItemStack> getStacksFromPlayer (Player player, Item item) {
         
         final List<ItemStack> items = new ArrayList<>();
         
@@ -107,7 +117,7 @@ public final class PlayerUtils {
             }
         }
         
-        for (final EquipmentSlotType slotType : EquipmentSlotType.values()) {
+        for (final EquipmentSlot slotType : EquipmentSlot.values()) {
             
             final ItemStack stack = player.getItemBySlot(slotType);
             
@@ -126,8 +136,8 @@ public final class PlayerUtils {
      *
      * @return The client side player.
      */
-    @OnlyIn(Dist.CLIENT)
-    public static ClientPlayerEntity getClientPlayer () {
+    @Environment(EnvType.CLIENT)
+    public static LocalPlayer getClientPlayer () {
         
         return Minecraft.getInstance().player;
     }
@@ -138,7 +148,7 @@ public final class PlayerUtils {
      *
      * @return Whether or not the player is currently in game.
      */
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static boolean isPlayerInGame () {
         
         final Minecraft mc = Minecraft.getInstance();
@@ -150,7 +160,7 @@ public final class PlayerUtils {
      *
      * @return The UUID for the client side player. May be null.
      */
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static UUID getClientUUID () {
         
         return fixStrippedUUID(Minecraft.getInstance().getUser().getUuid());
@@ -164,7 +174,7 @@ public final class PlayerUtils {
      */
     public static boolean isPlayerDamage (DamageSource source) {
         
-        return source != null && source.getEntity() instanceof PlayerEntity;
+        return source != null && source.getEntity() instanceof Player;
     }
     
     /**
@@ -173,7 +183,7 @@ public final class PlayerUtils {
      * @param profile The profile to lookup.
      * @return The texture to use for that profile.
      */
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static ResourceLocation getPlayerTexture (GameProfile profile) {
         
         // Validate the profile first.
@@ -189,7 +199,7 @@ public final class PlayerUtils {
                 return minecraft.getSkinManager().registerTexture(map.get(Type.SKIN), Type.SKIN);
             }
             else {
-                return DefaultPlayerSkin.getDefaultSkin(PlayerEntity.createPlayerUUID(profile));
+                return DefaultPlayerSkin.getDefaultSkin(Player.createPlayerUUID(profile));
             }
         }
         
@@ -206,7 +216,7 @@ public final class PlayerUtils {
      *        fake player will be created with this profile.
      * @return The fake player that was found or created.
      */
-    public static FakePlayer getFakePlayer (ServerWorld world, GameProfile profile) {
+    public static FakePlayer getFakePlayer (ServerLevel world, GameProfile profile) {
         
         return getFakePlayer(world, profile, BookshelfFakePlayer::new);
     }
@@ -222,7 +232,7 @@ public final class PlayerUtils {
      * @param factory A factory used to create the fake player if a match could not be found.
      * @return The fake player that was found or created.
      */
-    public static FakePlayer getFakePlayer (ServerWorld world, GameProfile profile, BiFunction<ServerWorld, GameProfile, FakePlayer> factory) {
+    public static FakePlayer getFakePlayer (ServerLevel world, GameProfile profile, BiFunction<ServerLevel, GameProfile, FakePlayer> factory) {
         
         final Map<GameProfile, FakePlayer> fakePlayers = getCurrentFakePlayers();
         
@@ -246,7 +256,7 @@ public final class PlayerUtils {
      *        fake player will be created with this profile.
      * @return The supplier for the fake player.
      */
-    public static Supplier<FakePlayer> getFakePlayerReference (ServerWorld world, GameProfile profile) {
+    public static Supplier<FakePlayer> getFakePlayerReference (ServerLevel world, GameProfile profile) {
         
         return new LazyWeakReference<>(NonNullSupplier.from( () -> getFakePlayer(world, profile)));
     }
@@ -262,25 +272,25 @@ public final class PlayerUtils {
      * @param factory A factory used to create the fake player if a match could not be found.
      * @return The supplier for the fake player.
      */
-    public static Supplier<FakePlayer> getFakePlayerReference (ServerWorld world, GameProfile profile, BiFunction<ServerWorld, GameProfile, FakePlayer> factory) {
+    public static Supplier<FakePlayer> getFakePlayerReference (ServerLevel world, GameProfile profile, BiFunction<ServerLevel, GameProfile, FakePlayer> factory) {
         
         return new LazyWeakReference<>(NonNullSupplier.from( () -> getFakePlayer(world, profile, factory)));
     }
     
     /**
-     * Gets Forge's internal fake player map from the FakePlayerFactory. This map only contains
+     * Gets the internal fake player map. This map only contains
      * fake players that are currently loaded and can only return results when a world is
      * active.
      * 
-     * Caution must be used when modifying this map as it is managed by Forge. Adding a new
+     * Caution must be used when modifying this map as it is managed by Bookshelf. Adding a new
      * fake player should be done using
-     * {@link #getFakePlayer(ServerWorld, GameProfile, BiFunction)} or the FakePlayerHandler
+     * {@link #getFakePlayer(ServerLevel, GameProfile, BiFunction)} or the FakePlayerHandler
      * methods.
      * 
-     * @return The map containing all fake players that have been registered with Forge.
+     * @return The map containing all fake players that have been registered with Bookshelf.
      */
     public static Map<GameProfile, FakePlayer> getCurrentFakePlayers () {
         
-        return ObfuscationReflectionHelper.getPrivateValue(FakePlayerFactory.class, null, "fakePlayers");
+        return FAKE_PLAYERS;
     }
 }

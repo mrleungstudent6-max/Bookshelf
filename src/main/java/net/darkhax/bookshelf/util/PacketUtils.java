@@ -11,21 +11,21 @@ import java.util.Collection;
 import java.util.Optional;
 
 import net.darkhax.bookshelf.Bookshelf;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.network.PacketBuffer;
-import net.minecraft.state.Property;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 
 public class PacketUtils {
     
     @SuppressWarnings({ "rawtypes", "unchecked" })
-    public static BlockState deserializeBlockState (PacketBuffer buffer) {
+    public static BlockState deserializeBlockState (FriendlyByteBuf buffer) {
         
         final ResourceLocation id = buffer.readResourceLocation();
-        final Block block = ForgeRegistries.BLOCKS.getValue(id);
+        final Block block = Registry.BLOCK.getOptional(id).orElse(null);
         
         if (block != null) {
             
@@ -35,8 +35,8 @@ public class PacketUtils {
             
             for (int i = 0; i < size; i++) {
                 
-                final String propName = buffer.readUtf();
-                final String value = buffer.readUtf();
+                final String propName = buffer.readUtf(32767);
+                final String value = buffer.readUtf(32767);
                 
                 // Check the block for the property. Keys = property names.
                 final Property blockProperty = block.getStateDefinition().getProperty(propName);
@@ -56,7 +56,7 @@ public class PacketUtils {
                         
                         catch (final Exception e) {
                             
-                            Bookshelf.LOG.error("Failed to read state for block {}. The mod that adds this block has issues.", block.getRegistryName());
+                            Bookshelf.LOG.error("Failed to read state for block {}. The mod that adds this block has issues.", Registry.BLOCK.getKey(block));
                             Bookshelf.LOG.catching(e);
                         }
                     }
@@ -70,9 +70,9 @@ public class PacketUtils {
     }
     
     @SuppressWarnings({ "rawtypes", "unchecked" })
-    public static void serializeBlockState (PacketBuffer buffer, BlockState state) {
+    public static void serializeBlockState (FriendlyByteBuf buffer, BlockState state) {
         
-        buffer.writeResourceLocation(state.getBlock().getRegistryName());
+        buffer.writeResourceLocation(Registry.BLOCK.getKey(state.getBlock()));
         
         final Collection<Property<?>> properties = state.getProperties();
         
@@ -85,7 +85,7 @@ public class PacketUtils {
         }
     }
     
-    public static void serializeStringArray (PacketBuffer buffer, String[] strings) {
+    public static void serializeStringArray (FriendlyByteBuf buffer, String[] strings) {
         
         buffer.writeInt(strings.length);
         
@@ -95,19 +95,19 @@ public class PacketUtils {
         }
     }
     
-    public static String[] deserializeStringArray (PacketBuffer buffer) {
+    public static String[] deserializeStringArray (FriendlyByteBuf buffer) {
         
         final String[] strings = new String[buffer.readInt()];
         
         for (int i = 0; i < strings.length; i++) {
             
-            strings[i] = buffer.readUtf();
+            strings[i] = buffer.readUtf(32767);
         }
         
         return strings;
     }
     
-    public static void serializeStringCollection (PacketBuffer buffer, Collection<String> strings) {
+    public static void serializeStringCollection (FriendlyByteBuf buffer, Collection<String> strings) {
         
         buffer.writeInt(strings.size());
         
@@ -117,13 +117,13 @@ public class PacketUtils {
         }
     }
     
-    public static void deserializeStringCollection (PacketBuffer buffer, Collection<String> toFill) {
+    public static void deserializeStringCollection (FriendlyByteBuf buffer, Collection<String> toFill) {
         
         final int count = buffer.readInt();
         
         for (int i = 0; i < count; i++) {
             
-            toFill.add(buffer.readUtf());
+            toFill.add(buffer.readUtf(32767));
         }
     }
 }

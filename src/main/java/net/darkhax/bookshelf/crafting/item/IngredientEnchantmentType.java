@@ -1,33 +1,30 @@
 package net.darkhax.bookshelf.crafting.item;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 import com.google.gson.JsonObject;
 
-import net.minecraft.enchantment.EnchantmentType;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.network.PacketBuffer;
-import net.minecraft.util.NonNullList;
-import net.minecraftforge.common.crafting.IIngredientSerializer;
-import net.minecraftforge.common.crafting.StackList;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.Registry;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.enchantment.EnchantmentCategory;
 
-public class IngredientEnchantmentType extends Ingredient {
+public class IngredientEnchantmentType extends IngredientCustom {
     
-    public static Serializer create (EnchantmentType type) {
+    public static Serializer create (EnchantmentCategory type) {
         
         return new Serializer(type);
     }
     
     private final Serializer serializer;
-    private final EnchantmentType type;
+    private final EnchantmentCategory type;
     
-    private IngredientEnchantmentType(EnchantmentType type, Serializer serializer, Stream<? extends Ingredient.IItemList> itemLists) {
+    private IngredientEnchantmentType(EnchantmentCategory type, Serializer serializer, List<ItemStack> items) {
         
-        super(itemLists);
+        super(items);
         this.serializer = serializer;
         this.type = type;
     }
@@ -39,12 +36,6 @@ public class IngredientEnchantmentType extends Ingredient {
     }
     
     @Override
-    public boolean isSimple () {
-        
-        return false;
-    }
-    
-    @Override
     public IIngredientSerializer<IngredientEnchantmentType> getSerializer () {
         
         return this.serializer;
@@ -52,18 +43,18 @@ public class IngredientEnchantmentType extends Ingredient {
     
     static class Serializer implements IIngredientSerializer<IngredientEnchantmentType> {
         
-        private final EnchantmentType type;
+        private final EnchantmentCategory type;
         private IngredientEnchantmentType ingredient;
         
-        private Serializer(EnchantmentType type) {
+        private Serializer(EnchantmentCategory type) {
             
             this.type = type;
         }
         
         @Override
-        public IngredientEnchantmentType parse (PacketBuffer buffer) {
+        public IngredientEnchantmentType parse (FriendlyByteBuf buffer) {
             
-            return new IngredientEnchantmentType(this.type, this, Stream.generate( () -> new Ingredient.SingleItemList(buffer.readItem())).limit(buffer.readVarInt()));
+            return new IngredientEnchantmentType(this.type, this, readDisplayItems(buffer));
         }
         
         @Override
@@ -71,29 +62,23 @@ public class IngredientEnchantmentType extends Ingredient {
             
             if (this.ingredient == null) {
                 
-                this.ingredient = new IngredientEnchantmentType(this.type, this, Stream.of(new StackList(this.getMatchingItems())));
+                this.ingredient = new IngredientEnchantmentType(this.type, this, this.getMatchingItems());
             }
             
             return this.ingredient;
         }
         
         @Override
-        public void write (PacketBuffer buffer, IngredientEnchantmentType ingredient) {
+        public void write (FriendlyByteBuf buffer, IngredientEnchantmentType ingredient) {
             
-            final ItemStack[] items = ingredient.getItems();
-            buffer.writeVarInt(items.length);
-            
-            for (final ItemStack stack : items) {
-                
-                buffer.writeItem(stack);
-            }
+            writeDisplayItems(buffer, ingredient);
         }
         
         private List<ItemStack> getMatchingItems () {
             
             final List<ItemStack> matchingItems = NonNullList.create();
             
-            for (final Item item : ForgeRegistries.ITEMS.getValues()) {
+            for (final Item item : Registry.ITEM) {
                 
                 if (this.type.canEnchant(item)) {
                     

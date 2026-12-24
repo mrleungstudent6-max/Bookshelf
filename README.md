@@ -17,27 +17,15 @@ Library mods like Bookshelf allow many seemingly unrelated mods to share parts o
 - [New Item Predicates](https://github.com/Darkhax-Minecraft/Bookshelf/wiki/Data-Packs#item-predicates)
 - [Debug Commands](https://github.com/Darkhax-Minecraft/Bookshelf/wiki/Commands)
 
-## Maven Dependency
-If you are using [Gradle](https://gradle.org) to manage your dependencies, add the following into your `build.gradle` file. Make sure to replace the version with the correct one. All versions can be viewed [here](https://maven.mcmoddev.com/net/darkhax/bookshelf/).
-```
-repositories {
+## Fabric Version
+This branch is a port of the Forge version for Minecraft 1.16.5. It needs Fabric Loader 0.11.3 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) 0.42.0+1.16 or newer. The data pack features have the same names and options as the Forge version. The following things are different.
 
-    maven { url 'https://maven.blamejared.com' }
-}
+- Global loot modifiers are a part of Bookshelf. They are read from `data/<namespace>/loot_modifiers` and must be listed in `data/forge/loot_modifiers/global_loot_modifiers.json` or `data/bookshelf/loot_modifiers/global_loot_modifiers.json`.
+- `bookshelf:nbt` and `bookshelf:compound` replace the `forge:nbt` and `forge:compound` ingredients.
+- The tool ingredients use the Fabric tool tags, for example `fabric:axes`.
+- `bookshelf:check_forge_energy` only works with mods that add an energy provider using `CheckEnergy.addProvider`, because there is no common energy system for this version of Fabric.
+- Inventories use the vanilla `Container` class.
+- Fabric does not have tags for enchantments, potions, or tile entities, so the serializers for these tags are not available.
 
-dependencies {
-
-    // Example: compile "net.darkhax.bookshelf:Bookshelf-Forge-1.16.5:10.3.29"
-    compile "net.darkhax.bookshelf:Bookshelf-Forge-MCVERSION:PUT_BOOKSHELH_VERSION_HERE"
-}
-```
-
-## Jar Signing
-
-As of January 11th 2021 officially published builds will be signed. You can validate the integrity of these builds by comparing their signatures with the public fingerprints.
-
-| Hash   | Fingerprint                                                        |
-|--------|--------------------------------------------------------------------|
-| MD5    | `12F89108EF8DCC223D6723275E87208F`                                 |
-| SHA1   | `46D93AD2DC8ADED38A606D3C36A80CB33EFA69D1`                         |
-| SHA256 | `EBC4B1678BF90CDBDC4F01B18E6164394C10850BA6C4C748F0FA95F2CB083AE5` |
+## Building
+Run `./gradlew build` using Java 16 or 17. The mod will be in `build/libs`. The game itself can use Java 8.

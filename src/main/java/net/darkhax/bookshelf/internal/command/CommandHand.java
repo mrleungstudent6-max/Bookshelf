@@ -1,5 +1,6 @@
 package net.darkhax.bookshelf.internal.command;
 
+import java.util.Map.Entry;
 import java.util.StringJoiner;
 import java.util.function.Function;
 
@@ -8,43 +9,45 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
+import net.darkhax.bookshelf.crafting.item.IngredientNBT;
+import net.darkhax.bookshelf.crafting.item.IngredientSerializers;
 import net.darkhax.bookshelf.serialization.Serializers;
-import net.minecraft.command.CommandSource;
-import net.minecraft.command.Commands;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.StringTextComponent;
-import net.minecraft.util.text.TextComponentUtils;
-import net.minecraft.util.text.TextFormatting;
-import net.minecraft.util.text.TranslationTextComponent;
-import net.minecraft.util.text.event.ClickEvent;
-import net.minecraft.util.text.event.HoverEvent;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.NBTIngredient;
-import net.minecraftforge.common.crafting.VanillaIngredientSerializer;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.Registry;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.Tag;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 public class CommandHand {
     
-    public CommandHand(LiteralArgumentBuilder<CommandSource> root) {
+    public CommandHand(LiteralArgumentBuilder<CommandSourceStack> root) {
         
         root.then(Commands.literal("hand").then(Commands.argument("type", new ArgumentTypeHandOutput()).executes(this::hand)));
     }
     
-    private int hand (CommandContext<CommandSource> context) throws CommandSyntaxException {
+    private int hand (CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         
         final OutputType type = context.getArgument("type", OutputType.class);
         
-        final ServerPlayerEntity player = context.getSource().getPlayerOrException();
+        final ServerPlayer player = context.getSource().getPlayerOrException();
         final String outputText = type.converter.apply(player.getMainHandItem());
         
-        final ITextComponent component = TextComponentUtils.wrapInSquareBrackets(new StringTextComponent(outputText).withStyle( (style) -> {
-            return style.withColor(TextFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, outputText)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslationTextComponent("chat.copy.click"))).withInsertion(outputText);
+        final Component component = ComponentUtils.wrapInSquareBrackets(new TextComponent(outputText).withStyle( (style) -> {
+            return style.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, outputText)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableComponent("chat.copy.click"))).withInsertion(outputText);
         }));
         
         context.getSource().sendSuccess(component, false);
@@ -77,8 +80,8 @@ public class CommandHand {
         private static String getAsIngredient (ItemStack stack) {
             
             final JsonObject json = new JsonObject();
-            json.addProperty("type", CraftingHelper.getID(stack.hasTag() ? NBTIngredient.Serializer.INSTANCE : VanillaIngredientSerializer.INSTANCE).toString());
-            json.addProperty("item", stack.getItem().getRegistryName().toString());
+            json.addProperty("type", stack.hasTag() ? IngredientSerializers.getId(IngredientNBT.SERIALIZER).toString() : "minecraft:item");
+            json.addProperty("item", Registry.ITEM.getKey(stack.getItem()).toString());
             json.addProperty("count", stack.getCount());
             
             if (stack.hasTag()) {
@@ -96,22 +99,25 @@ public class CommandHand {
         
         public static String getAsID (ItemStack stack) {
             
-            return stack.getItem().getRegistryName().toString();
+            return Registry.ITEM.getKey(stack.getItem()).toString();
         }
         
         public static String getAsHolder (ItemStack stack) {
             
-            final ResourceLocation itemId = stack.getItem().getRegistryName();
-            return "@ObjectHolder(\"" + itemId.toString() + "\")\npublic static final Item " + itemId.getPath().toUpperCase() + " = null;";
+            final ResourceLocation itemId = Registry.ITEM.getKey(stack.getItem());
+            return "public static final Item " + itemId.getPath().toUpperCase() + " = Registry.ITEM.get(new ResourceLocation(\"" + itemId.toString() + "\"));";
         }
         
         public static String getTags (ItemStack stack) {
             
             final StringJoiner joiner = new StringJoiner("\n");
             
-            for (final ResourceLocation tag : stack.getItem().getTags()) {
+            for (final Entry<ResourceLocation, Tag<Item>> tag : ItemTags.getAllTags().getAllTags().entrySet()) {
                 
-                joiner.add(tag.toString());
+                if (tag.getValue().contains(stack.getItem())) {
+                    
+                    joiner.add(tag.getKey().toString());
+                }
             }
             
             return joiner.toString();
@@ -121,20 +127,16 @@ public class CommandHand {
             
             final StringJoiner joiner = new StringJoiner("\n");
             
-            final LazyOptional<IFluidHandlerItem> fluidCap = stack.getCapability(CapabilityFluidHandler.FLUID_HANDLER_ITEM_CAPABILITY);
-            
-            fluidCap.ifPresent(fluidHandler -> {
+            // There is no common API for items that hold fluids in this version of Fabric.
+            if (stack.getItem() instanceof BucketItem) {
                 
-                for (int i = 0; i < fluidHandler.getTanks(); i++) {
+                final Fluid fluid = ((BucketItem) stack.getItem()).content;
+                
+                if (fluid != Fluids.EMPTY) {
                     
-                    final FluidStack fluidStack = fluidHandler.getFluidInTank(i);
-                    
-                    if (!fluidStack.isEmpty()) {
-                        
-                        joiner.add(fluidStack.getRawFluid().getRegistryName().toString());
-                    }
+                    joiner.add(Registry.FLUID.getKey(fluid).toString());
                 }
-            });
+            }
             
             return joiner.toString();
         }

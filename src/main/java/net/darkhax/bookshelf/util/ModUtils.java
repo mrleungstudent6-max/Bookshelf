@@ -12,13 +12,13 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
-import net.minecraft.util.LazyValue;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.StringTextComponent;
-import net.minecraftforge.fml.ModContainer;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.registries.IForgeRegistryEntry;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
+import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.LazyLoadedValue;
 
 public final class ModUtils {
     
@@ -26,7 +26,7 @@ public final class ModUtils {
      * Tracks whether or not Optifine is installed. Allows for better compatibility with
      * Optifine.
      */
-    private static LazyValue<Boolean> isOptifinePresent = new LazyValue<>( () -> {
+    private static LazyLoadedValue<Boolean> isOptifinePresent = new LazyLoadedValue<>( () -> {
         
         try {
             
@@ -58,7 +58,7 @@ public final class ModUtils {
      */
     public static boolean isInModList (String modid) {
         
-        return ModList.get().isLoaded(modid);
+        return FabricLoader.getInstance().isModLoaded(modid);
     }
     
     /**
@@ -196,36 +196,22 @@ public final class ModUtils {
      * @param mod The mod's container.
      * @return The name of the mod as a text component.
      */
-    public static ITextComponent getModName (ModContainer mod) {
+    public static Component getModName (ModContainer mod) {
         
-        return new StringTextComponent(mod.getModInfo().getDisplayName());
+        return new TextComponent(mod.getMetadata().getName());
     }
     
     /**
-     * Gets the ModContainer which owns a registered thing.
+     * Gets the mod that owns a registered value.
      *
-     * @param registerable The thing to get the owner of.
-     * @return The owner of the thing. Will be null if no owner can be found.
+     * @param registry The registry that holds the value.
+     * @param value The registered value.
+     * @return The mod that owns the namespace of the ID, or null if there is none.
      */
     @Nullable
-    public static ModContainer getOwner (IForgeRegistryEntry<?> registerable) {
+    public static <T> ModContainer getOwner (Registry<T> registry, T value) {
         
-        if (registerable != null && registerable.getRegistryName() != null) {
-            
-            return ModList.get().getModContainerById(registerable.getRegistryName().getNamespace()).orElse(null);
-        }
-        
-        return null;
-    }
-    
-    /**
-     * Gets the name of the currently active mod. This should be used for debugging only as it
-     * only works during certain load phases.
-     *
-     * @return The name of the currently active mod.
-     */
-    public static String getActiveMod () {
-        
-        return ModLoadingContext.get().getActiveNamespace();
+        final ResourceLocation id = value != null ? registry.getKey(value) : null;
+        return id != null ? FabricLoader.getInstance().getModContainer(id.getNamespace()).orElse(null) : null;
     }
 }

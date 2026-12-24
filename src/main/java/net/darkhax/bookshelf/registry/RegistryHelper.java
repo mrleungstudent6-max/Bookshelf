@@ -3,20 +3,20 @@ package net.darkhax.bookshelf.registry;
 import org.apache.logging.log4j.Logger;
 
 import net.darkhax.bookshelf.block.IBookshelfBlock;
-import net.minecraft.block.Block;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.item.PaintingType;
-import net.minecraft.inventory.container.ContainerType;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.crafting.IRecipeSerializer;
-import net.minecraft.potion.Effect;
-import net.minecraft.potion.Potion;
-import net.minecraft.tileentity.TileEntityType;
-import net.minecraftforge.common.loot.GlobalLootModifierSerializer;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.darkhax.bookshelf.loot.modifier.LootModifierSerializer;
+import net.minecraft.core.Registry;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.decoration.Motive;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class RegistryHelper {
     
@@ -26,23 +26,22 @@ public class RegistryHelper {
     public final TradeRegistry trades;
     public final RecipeTypeRegistry recipeTypes;
     public final IngredientRegistry ingredients;
-    public final ForgeRegistryRegistryHelper registries;
+    public final CustomRegistryHelper registries;
     public final BannerRegistry banners;
     public final LootConditionRegistry lootConditions;
     
-    public final ForgeRegistryHelper<Block> blocks;
-    public final ForgeRegistryHelper<Item> items;
-    public final ForgeRegistryHelper<TileEntityType<?>> tileEntities;
-    public final ForgeRegistryHelper<IRecipeSerializer<?>> recipeSerializers;
-    public final ForgeRegistryHelper<ContainerType<?>> containerTypes;
-    public final ForgeRegistryHelper<EntityType<?>> entityTypes;
-    public final ForgeRegistryHelper<PaintingType> paintings;
-    public final ForgeRegistryHelper<Effect> effects;
-    public final ForgeRegistryHelper<Potion> potions;
-    public final ForgeRegistryHelper<Enchantment> enchantments;
-    public final ForgeRegistryHelper<GlobalLootModifierSerializer<?>> lootModifiers;
+    public final GameRegistryHelper<Block> blocks;
+    public final GameRegistryHelper<Item> items;
+    public final GameRegistryHelper<BlockEntityType<?>> tileEntities;
+    public final GameRegistryHelper<RecipeSerializer<?>> recipeSerializers;
+    public final GameRegistryHelper<MenuType<?>> containerTypes;
+    public final GameRegistryHelper<EntityType<?>> entityTypes;
+    public final GameRegistryHelper<Motive> paintings;
+    public final GameRegistryHelper<MobEffect> effects;
+    public final GameRegistryHelper<Potion> potions;
+    public final GameRegistryHelper<Enchantment> enchantments;
+    public final GameRegistryHelper<LootModifierSerializer<?>> lootModifiers;
     
-    @SuppressWarnings({ "rawtypes", "unchecked" })
     public RegistryHelper(String modid, Logger logger) {
         
         this.modid = modid;
@@ -51,20 +50,20 @@ public class RegistryHelper {
         this.trades = new TradeRegistry(logger);
         this.recipeTypes = new RecipeTypeRegistry(modid, logger);
         this.ingredients = new IngredientRegistry(modid, logger);
-        this.registries = new ForgeRegistryRegistryHelper(modid, logger);
+        this.registries = new CustomRegistryHelper(modid, logger);
         this.lootConditions = new LootConditionRegistry(modid, logger);
         
-        this.blocks = new ForgeRegistryHelper<>(logger, modid, Block.class);
-        this.items = new ForgeRegistryHelper<>(logger, modid, Item.class);
-        this.tileEntities = new ForgeRegistryHelper(logger, modid, TileEntityType.class);
-        this.recipeSerializers = new ForgeRegistryHelper(logger, modid, IRecipeSerializer.class);
-        this.containerTypes = new ForgeRegistryHelper(logger, modid, ContainerType.class);
-        this.entityTypes = new ForgeRegistryHelper(logger, modid, EntityType.class);
-        this.paintings = new ForgeRegistryHelper<>(logger, modid, PaintingType.class);
-        this.effects = new ForgeRegistryHelper<>(logger, modid, Effect.class);
-        this.potions = new ForgeRegistryHelper<>(logger, modid, Potion.class);
-        this.enchantments = new ForgeRegistryHelper<>(logger, modid, Enchantment.class);
-        this.lootModifiers = new ForgeRegistryHelper(logger, modid, GlobalLootModifierSerializer.class);
+        this.blocks = new GameRegistryHelper<>(logger, modid, "Block", Registry.BLOCK);
+        this.items = new GameRegistryHelper<>(logger, modid, "Item", Registry.ITEM);
+        this.tileEntities = new GameRegistryHelper<>(logger, modid, "BlockEntityType", Registry.BLOCK_ENTITY_TYPE);
+        this.recipeSerializers = new GameRegistryHelper<>(logger, modid, "RecipeSerializer", Registry.RECIPE_SERIALIZER);
+        this.containerTypes = new GameRegistryHelper<>(logger, modid, "MenuType", Registry.MENU);
+        this.entityTypes = new GameRegistryHelper<>(logger, modid, "EntityType", Registry.ENTITY_TYPE);
+        this.paintings = new GameRegistryHelper<>(logger, modid, "Motive", Registry.MOTIVE);
+        this.effects = new GameRegistryHelper<>(logger, modid, "MobEffect", Registry.MOB_EFFECT);
+        this.potions = new GameRegistryHelper<>(logger, modid, "Potion", Registry.POTION);
+        this.enchantments = new GameRegistryHelper<>(logger, modid, "Enchantment", Registry.ENCHANTMENT);
+        this.lootModifiers = new GameRegistryHelper<>(logger, modid, "LootModifierSerializer", LootModifierSerializer.REGISTRY);
         this.banners = new BannerRegistry(modid, logger, this.items);
         
         this.blocks.addRegisterListener(this::generateBlockItem);
@@ -72,43 +71,42 @@ public class RegistryHelper {
         // TODO Spawn Eggs
     }
     
-    public RegistryHelper withItemGroup (ItemGroup group) {
+    public RegistryHelper withItemGroup (CreativeModeTab group) {
         
         this.items.addRegisterListener( (registry, item) -> item.category = group);
         return this;
     }
     
-    public void initialize (IEventBus modBus) {
+    public void initialize () {
         
-        this.commands.initialize(modBus);
-        this.trades.initialize(modBus);
-        this.recipeTypes.initialize(modBus);
-        this.ingredients.initialize(modBus);
-        this.registries.initialize(modBus);
-        this.lootConditions.initialize(modBus);
+        this.commands.initialize();
+        this.trades.initialize();
+        this.recipeTypes.initialize();
+        this.ingredients.initialize();
+        this.registries.initialize();
+        this.lootConditions.initialize();
         
-        this.blocks.initialize(modBus);
-        this.items.initialize(modBus);
-        this.tileEntities.initialize(modBus);
-        this.recipeSerializers.initialize(modBus);
-        this.containerTypes.initialize(modBus);
-        this.entityTypes.initialize(modBus);
-        this.paintings.initialize(modBus);
-        this.effects.initialize(modBus);
-        this.potions.initialize(modBus);
-        this.enchantments.initialize(modBus);
-        this.lootModifiers.initialize(modBus);
+        this.blocks.initialize();
+        this.items.initialize();
+        this.tileEntities.initialize();
+        this.recipeSerializers.initialize();
+        this.containerTypes.initialize();
+        this.entityTypes.initialize();
+        this.paintings.initialize();
+        this.effects.initialize();
+        this.potions.initialize();
+        this.enchantments.initialize();
+        this.lootModifiers.initialize();
     }
     
-    private void generateBlockItem (ForgeRegistryHelper<Block> registry, Block block) {
+    private void generateBlockItem (GameRegistryHelper<Block> registry, Block block) {
         
         final Item.Properties itemProps = block instanceof IBookshelfBlock ? ((IBookshelfBlock) block).getItemBlockProperties() : new Item.Properties();
         
         if (itemProps != null) {
             
             final Item item = new BlockItem(block, itemProps);
-            item.setRegistryName(block.getRegistryName());
-            this.items.register(item);
+            this.items.register(item, registry.getId(block));
         }
     }
 }

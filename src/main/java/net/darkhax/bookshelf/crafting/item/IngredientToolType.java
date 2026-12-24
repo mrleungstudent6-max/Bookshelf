@@ -2,26 +2,23 @@ package net.darkhax.bookshelf.crafting.item;
 
 import java.util.List;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
 
 import com.google.gson.JsonObject;
 
 import net.darkhax.bookshelf.util.StackUtils;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.network.PacketBuffer;
-import net.minecraft.util.NonNullList;
-import net.minecraftforge.common.ToolType;
-import net.minecraftforge.common.crafting.IIngredientSerializer;
-import net.minecraftforge.common.crafting.StackList;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.Registry;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.tags.Tag;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 
-public class IngredientToolType extends Ingredient {
+public class IngredientToolType extends IngredientCustom {
     
-    public static Serializer create (Predicate<Item> condition, @Nullable ToolType type) {
+    public static Serializer create (Predicate<Item> condition, @Nullable Tag<Item> type) {
         
         final Predicate<Item> itemPred = i -> condition.test(i);
         final Predicate<ItemStack> stackPred = s -> !s.isEmpty() && (itemPred.test(s.getItem()) || type != null && StackUtils.hasToolType(type, s));
@@ -31,9 +28,9 @@ public class IngredientToolType extends Ingredient {
     private final Serializer serializer;
     private final Predicate<ItemStack> stackPred;
     
-    private IngredientToolType(Predicate<ItemStack> stackPred, Serializer serializer, Stream<? extends Ingredient.IItemList> itemLists) {
+    private IngredientToolType(Predicate<ItemStack> stackPred, Serializer serializer, List<ItemStack> items) {
         
-        super(itemLists);
+        super(items);
         this.serializer = serializer;
         this.stackPred = stackPred;
     }
@@ -42,12 +39,6 @@ public class IngredientToolType extends Ingredient {
     public boolean test (ItemStack stack) {
         
         return this.stackPred.test(stack);
-    }
-    
-    @Override
-    public boolean isSimple () {
-        
-        return false;
     }
     
     @Override
@@ -70,9 +61,9 @@ public class IngredientToolType extends Ingredient {
         }
         
         @Override
-        public IngredientToolType parse (PacketBuffer buffer) {
+        public IngredientToolType parse (FriendlyByteBuf buffer) {
             
-            return new IngredientToolType(this.stackPred, this, Stream.generate( () -> new Ingredient.SingleItemList(buffer.readItem())).limit(buffer.readVarInt()));
+            return new IngredientToolType(this.stackPred, this, readDisplayItems(buffer));
         }
         
         @Override
@@ -80,29 +71,23 @@ public class IngredientToolType extends Ingredient {
             
             if (this.ingredient == null) {
                 
-                this.ingredient = new IngredientToolType(this.stackPred, this, Stream.of(new StackList(this.getMatchingItems())));
+                this.ingredient = new IngredientToolType(this.stackPred, this, this.getMatchingItems());
             }
             
             return this.ingredient;
         }
         
         @Override
-        public void write (PacketBuffer buffer, IngredientToolType ingredient) {
+        public void write (FriendlyByteBuf buffer, IngredientToolType ingredient) {
             
-            final ItemStack[] items = ingredient.getItems();
-            buffer.writeVarInt(items.length);
-            
-            for (final ItemStack stack : items) {
-                
-                buffer.writeItem(stack);
-            }
+            writeDisplayItems(buffer, ingredient);
         }
         
         private List<ItemStack> getMatchingItems () {
             
             final List<ItemStack> matchingItems = NonNullList.create();
             
-            for (final Item item : ForgeRegistries.ITEMS.getValues()) {
+            for (final Item item : Registry.ITEM) {
                 
                 if (this.itemPred.test(item)) {
                     

@@ -1,18 +1,15 @@
 package net.darkhax.bookshelf.registry;
 
 import java.util.HashMap;
-import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Map;
 
 import org.apache.logging.log4j.Logger;
 
-import net.minecraft.item.crafting.IRecipeSerializer;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.IIngredientSerializer;
-import net.minecraftforge.event.RegistryEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.darkhax.bookshelf.crafting.item.IIngredientSerializer;
+import net.darkhax.bookshelf.crafting.item.IngredientSerializers;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.Ingredient;
 
 public class IngredientRegistry {
     
@@ -34,19 +31,19 @@ public class IngredientRegistry {
         return serializer;
     }
     
-    public void initialize (IEventBus bus) {
+    public void initialize () {
         
         if (!this.serializers.isEmpty()) {
             
-            bus.addGenericListener(IRecipeSerializer.class, this::registerIngredientSerializers);
+            this.registerIngredientSerializers();
         }
     }
     
-    private void registerIngredientSerializers (RegistryEvent.Register<IRecipeSerializer<?>> event) {
+    private void registerIngredientSerializers () {
         
         for (final Entry<ResourceLocation, IIngredientSerializer<?>> serializer : this.serializers.entrySet()) {
             
-            CraftingHelper.register(serializer.getKey(), serializer.getValue());
+            IngredientSerializers.register(serializer.getKey(), serializer.getValue());
         }
         
         this.logger.info("Registered {} ingredient serializers.", this.serializers.size());

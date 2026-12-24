@@ -12,8 +12,6 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.common.thread.EffectiveSide;
 
 /**
  * This class contains utilities for running different code based on the current logical side.
@@ -50,12 +48,12 @@ public final class SidedExecutor {
         
         try {
             
-            if (EffectiveSide.get().isClient() && client != null) {
+            if (LogicalSide.getCurrent().isClient() && client != null) {
                 
                 return client.get().call();
             }
             
-            else if (EffectiveSide.get().isServer() && server != null) {
+            else if (LogicalSide.getCurrent().isServer() && server != null) {
                 
                 return server.get().call();
             }
@@ -98,12 +96,12 @@ public final class SidedExecutor {
         
         try {
             
-            if (EffectiveSide.get().isClient() && client != null) {
+            if (LogicalSide.getCurrent().isClient() && client != null) {
                 
                 client.get().run();
             }
             
-            else if (EffectiveSide.get().isServer() && server != null) {
+            else if (LogicalSide.getCurrent().isServer() && server != null) {
                 
                 server.get().run();
             }

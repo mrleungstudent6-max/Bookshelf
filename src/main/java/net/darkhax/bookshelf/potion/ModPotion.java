@@ -1,11 +1,13 @@
 package net.darkhax.bookshelf.potion;
 
-import net.minecraft.potion.EffectInstance;
-import net.minecraft.potion.Potion;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.alchemy.Potion;
 
 public class ModPotion extends Potion {
     
-    public ModPotion(EffectInstance... effects) {
+    public ModPotion(MobEffectInstance... effects) {
         
         super(null, effects);
     }
@@ -15,6 +17,7 @@ public class ModPotion extends Potion {
         
         // Vanilla just appends the path, but for mod compatibility including the namespace is
         // better.
-        return prefix + this.getRegistryName().getNamespace() + "." + this.getRegistryName().getPath();
+        final ResourceLocation id = Registry.POTION.getKey(this);
+        return prefix + id.getNamespace() + "." + id.getPath();
     }
 }

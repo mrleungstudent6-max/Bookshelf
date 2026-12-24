@@ -1,0 +1,53 @@
+/*
+ This module configures Fabric Loom, which is used to compile the mod against 
+ Minecraft and Fabric API.
+*/
+apply from: 'gradle/property_helper.gradle'
+
+repositories {
+
+    mavenCentral()
+}
+
+loom {
+
+    accessWidenerPath = file("src/main/resources/${project.ext.modId}.accesswidener")
+    
+    mixin {
+        
+        defaultRefmapName = "${project.ext.modId}.refmap.json"
+    }
+}
+
+dependencies {
+
+    minecraft "com.mojang:minecraft:${project.ext.mcVersion}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${getRequiredString('fabric_loader_version')}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${getRequiredString('fabric_version')}"
+    compileOnly group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
+}
+
+processResources {
+
+    def modProps = [
+        'version': project.version,
+        'modName': project.ext.modName,
+        'modAuthor': project.ext.modAuthor,
+        'modId': project.ext.modId,
+        'modDescription': project.ext.modDescription,
+        'modHomepage': project.ext.modHomepage,
+        'modSource': project.ext.modSource,
+        'modIssues': project.ext.modIssues,
+        'mcVersion': project.ext.mcVersion,
+        'loaderVersion': getRequiredString('fabric_loader_version'),
+        'fabricVersion': getRequiredString('fabric_version')
+    ]
+    
+    inputs.properties modProps
+    
+    filesMatching('fabric.mod.json') {
+    
+        expand modProps
+    }
+}

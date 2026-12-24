@@ -2,8 +2,8 @@ package net.darkhax.bookshelf.registry;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Map;
 
 import org.apache.logging.log4j.Logger;
 
@@ -12,15 +12,12 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
-import net.minecraft.command.CommandSource;
-import net.minecraft.command.arguments.ArgumentTypes;
-import net.minecraft.command.arguments.IArgumentSerializer;
-import net.minecraft.util.NonNullList;
+import net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.synchronization.ArgumentSerializer;
+import net.minecraft.commands.synchronization.ArgumentTypes;
+import net.minecraft.core.NonNullList;
 import net.minecraft.util.Tuple;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
 public class CommandRegistry {
     
@@ -29,8 +26,8 @@ public class CommandRegistry {
      */
     private final Logger logger;
     
-    private final List<LiteralArgumentBuilder<CommandSource>> commands;
-    private final Map<String, Tuple<Class, IArgumentSerializer>> commandArguments;
+    private final List<LiteralArgumentBuilder<CommandSourceStack>> commands;
+    private final Map<String, Tuple<Class, ArgumentSerializer>> commandArguments;
     
     public CommandRegistry(Logger logger) {
         
@@ -39,16 +36,16 @@ public class CommandRegistry {
         this.commandArguments = new HashMap<>();
     }
     
-    public void initialize (IEventBus bus) {
+    public void initialize () {
         
         if (!this.commands.isEmpty()) {
             
-            MinecraftForge.EVENT_BUS.addListener(this::registerCommands);
+            CommandRegistrationCallback.EVENT.register( (dispatcher, dedicated) -> this.registerCommands(dispatcher));
         }
         
         if (!this.commandArguments.isEmpty()) {
             
-            bus.addListener(this::registerCommandArguments);
+            this.registerCommandArguments();
         }
     }
     
@@ -58,42 +55,40 @@ public class CommandRegistry {
      *             deprecated and will be removed in future updates.
      */
     @Deprecated
-    public LiteralArgumentBuilder<CommandSource> registerCommand (LiteralArgumentBuilder<CommandSource> command) {
+    public LiteralArgumentBuilder<CommandSourceStack> registerCommand (LiteralArgumentBuilder<CommandSourceStack> command) {
         
-        this.logger.error("Registered a command using a deprecated method. This will cause errors! {]", command);
+        this.logger.error("Registered a command using a deprecated method. This will cause errors! {}", command);
         this.commands.add(command);
         return command;
     }
     
-    private void registerCommands (RegisterCommandsEvent event) {
+    private void registerCommands (CommandDispatcher<CommandSourceStack> dispatcher) {
         
         if (!this.commands.isEmpty()) {
             
             this.logger.info("Registering {} commands. This mod is using a deprecated system!", this.commands.size());
-            final CommandDispatcher<CommandSource> dispatcher = event.getDispatcher();
-            
-            for (final LiteralArgumentBuilder<CommandSource> command : this.commands) {
+            for (final LiteralArgumentBuilder<CommandSourceStack> command : this.commands) {
                 
                 dispatcher.register(command);
             }
         }
     }
     
-    public List<LiteralArgumentBuilder<CommandSource>> getCommands () {
+    public List<LiteralArgumentBuilder<CommandSourceStack>> getCommands () {
         
         return ImmutableList.copyOf(this.commands);
     }
     
-    public <T extends ArgumentType<?>> void registerCommandArgument (String name, Class<T> clazz, IArgumentSerializer<T> serializer) {
+    public <T extends ArgumentType<?>> void registerCommandArgument (String name, Class<T> clazz, ArgumentSerializer<T> serializer) {
         
         this.commandArguments.put(name, new Tuple<>(clazz, serializer));
     }
     
-    private void registerCommandArguments (FMLCommonSetupEvent event) {
+    private void registerCommandArguments () {
         
         this.logger.info("Registering {} command argument types.", this.commandArguments.size());
         
-        for (final Entry<String, Tuple<Class, IArgumentSerializer>> entry : this.commandArguments.entrySet()) {
+        for (final Entry<String, Tuple<Class, ArgumentSerializer>> entry : this.commandArguments.entrySet()) {
             
             ArgumentTypes.register(entry.getKey(), entry.getValue().getA(), entry.getValue().getB());
         }

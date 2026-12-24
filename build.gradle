@@ -1,3 +1,7 @@
+plugins {
+    id 'fabric-loom' version '0.12-SNAPSHOT'
+}
+
 apply plugin: 'java'
 apply plugin: 'eclipse'
 apply from: 'gradle/property_helper.gradle'
@@ -22,12 +26,17 @@ apply from: 'gradle/build_number.gradle'
 apply from: 'gradle/git_changelog.gradle'
 apply from: 'gradle/patreon.gradle'
 apply from: 'gradle/java.gradle'
-apply from: 'gradle/forge.gradle'
-apply from: 'gradle/dependencies.gradle'
+apply from: 'gradle/fabric.gradle'
 apply from: 'gradle/minify_jsons.gradle'
 
 // Load publishing modules
 apply from: 'gradle/maven.gradle'
 apply from: 'gradle/signing.gradle'
-apply from: 'gradle/curseforge.gradle'
+
+// The uploading plugins are only downloaded when there is something to upload.
+if (project.hasProperty('curse_auth') || project.hasProperty('curse_discord_webhook') || project.hasProperty('twitter_api_key')) {
+
+    apply from: 'gradle/curseforge.gradle'
+}
+
 apply from: 'gradle/version_checker.gradle'

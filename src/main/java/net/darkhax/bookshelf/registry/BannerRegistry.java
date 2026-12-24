@@ -2,30 +2,32 @@ package net.darkhax.bookshelf.registry;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.annotation.Nullable;
 
 import org.apache.logging.log4j.Logger;
 
-import net.minecraft.item.BannerPatternItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.Rarity;
-import net.minecraft.tileentity.BannerPattern;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.darkhax.bookshelf.internal.banner.IBannerPatternValues;
+import net.darkhax.bookshelf.internal.mixin.AccessorBannerPattern;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BannerPatternItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.entity.BannerPattern;
 
 public class BannerRegistry {
     
     private final String ownerId;
     private final Logger logger;
-    private final ForgeRegistryHelper<Item> itemRegistry;
+    private final GameRegistryHelper<Item> itemRegistry;
     
     private final Map<ResourceLocation, BannerPattern> patterns;
     private final Map<ResourceLocation, Item> patternItems;
     private final Map<BannerPattern, Item> itemsByPattern;
     
-    public BannerRegistry(String ownerId, Logger logger, ForgeRegistryHelper<Item> itemRegistry) {
+    public BannerRegistry(String ownerId, Logger logger, GameRegistryHelper<Item> itemRegistry) {
         
         this.ownerId = ownerId;
         this.logger = logger;
@@ -41,7 +43,7 @@ public class BannerRegistry {
         return this.itemsByPattern.get(pattern);
     }
     
-    public void initialize (IEventBus bus) {
+    public void initialize () {
         
         if (!this.patterns.isEmpty()) {
             
@@ -72,7 +74,7 @@ public class BannerRegistry {
         
         final ResourceLocation regId = new ResourceLocation(this.ownerId, id);
         final String snakeName = regId.toString().replace(':', '_');
-        final BannerPattern pattern = BannerPattern.create(snakeName.toUpperCase(), snakeName, snakeName, hasItem);
+        final BannerPattern pattern = createPattern(snakeName.toUpperCase(Locale.ROOT), snakeName, hasItem);
         this.patterns.put(regId, pattern);
         return pattern;
     }
@@ -85,5 +87,15 @@ public class BannerRegistry {
     public Collection<BannerPattern> getPatterns () {
         
         return this.patterns.values();
+    }
+    
+    /**
+     * Adds a new value to the banner pattern enum. The hash and file name are the same.
+     */
+    private static synchronized BannerPattern createPattern (String enumName, String name, boolean hasItem) {
+        
+        final BannerPattern pattern = AccessorBannerPattern.bookshelf$create(enumName, BannerPattern.values().length, name, name, hasItem);
+        ((IBannerPatternValues) (Object) BannerPattern.BASE).bookshelf$addValue(pattern);
+        return pattern;
     }
 }

@@ -2,20 +2,19 @@ package net.darkhax.bookshelf.entity;
 
 import com.mojang.authlib.GameProfile;
 
-import net.minecraft.potion.EffectInstance;
-import net.minecraft.world.server.ServerWorld;
-import net.minecraftforge.common.util.FakePlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
 
 public class BookshelfFakePlayer extends FakePlayer {
     
-    public BookshelfFakePlayer(ServerWorld world, GameProfile name) {
+    public BookshelfFakePlayer(ServerLevel world, GameProfile name) {
         
         super(world, name);
         this.abilities.invulnerable = true;
     }
     
     @Override
-    public boolean canBeAffected (EffectInstance effectToTest) {
+    public boolean canBeAffected (MobEffectInstance effectToTest) {
         
         return false;
     }

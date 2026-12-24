@@ -1,5 +1,5 @@
-// Sets the name of files to ModName-Forge-MCVersion.
-archivesBaseName = "${mod_name}-Forge-${minecraft_version}"
+// Sets the name of files to ModName-Fabric-MCVersion.
+archivesBaseName = "${mod_name}-Fabric-${minecraft_version}"
 
 java {
 
@@ -8,9 +8,14 @@ java {
     
     // Generate a JavaDoc JAR.
     withJavadocJar()
-    
-    // Set minimum language version.
-    toolchain.languageVersion = JavaLanguageVersion.of(8)
+}
+
+// Minecraft 1.16.5 runs on Java 8. The build tools need a newer JDK, so the 
+// compiler is asked to target Java 8 instead of using a toolchain.
+tasks.withType(JavaCompile).configureEach {
+
+    options.encoding = 'UTF-8'
+    options.release = 8
 }
 
 javadoc {
@@ -33,4 +38,9 @@ jar {
             'Built-On-Java': "${System.getProperty('java.vm.version')} (${System.getProperty('java.vm.vendor')})"
         ])
     }
+}
+// The encoding must not depend on the computer that is used to build the mod.
+tasks.withType(Javadoc) {
+
+    options.encoding = 'UTF-8'
 }

@@ -5,10 +5,12 @@ import org.apache.logging.log4j.Logger;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.event.TextureStitchEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback;
+import net.minecraft.resources.ResourceLocation;
 
+@Environment(EnvType.CLIENT)
 public class SpriteRegistry {
     
     private final String ownerId;
@@ -23,11 +25,14 @@ public class SpriteRegistry {
         this.sprites = ArrayListMultimap.create();
     }
     
-    public void initialize (IEventBus bus) {
+    public void initialize () {
         
         if (!this.sprites.isEmpty()) {
             
-            bus.addListener(this::registerSprites);
+            for (final ResourceLocation atlas : this.sprites.keySet()) {
+                
+                ClientSpriteRegistryCallback.event(atlas).register( (texture, registry) -> this.registerSprites(atlas, registry));
+            }
         }
     }
     
@@ -42,13 +47,13 @@ public class SpriteRegistry {
         return sprite;
     }
     
-    private void registerSprites (TextureStitchEvent.Pre event) {
+    private void registerSprites (ResourceLocation atlas, ClientSpriteRegistryCallback.Registry registry) {
         
-        for (final ResourceLocation toAdd : this.sprites.get(event.getMap().location())) {
+        for (final ResourceLocation toAdd : this.sprites.get(atlas)) {
             
-            event.addSprite(toAdd);
+            registry.register(toAdd);
         }
         
-        this.logger.info("Registered {} sprite injections.", this.sprites.size());
+        this.logger.info("Registered {} sprite injections.", this.sprites.get(atlas).size());
     }
 }
