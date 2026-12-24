@@ -21,12 +21,16 @@ javadoc {
 repositories {
     mavenCentral()
     exclusiveContent {
-        forRepository {
-            maven {
-                name = 'Sponge'
-                url = 'https://repo.spongepowered.org/repository/maven-public'
-            }
-        }
+        forRepositories(
+                maven {
+                    name = 'Forge'
+                    url = 'https://maven.minecraftforge.net/'
+                },
+                maven {
+                    name = 'Sponge'
+                    url = 'https://repo.spongepowered.org/repository/maven-public'
+                }
+        )
         filter {
             includeGroupAndSubgroups('org.spongepowered')
         }
@@ -128,6 +132,9 @@ processResources {
             'neoforge_loader_version_range': neoforge_loader_version_range,
             'fabric_version'               : fabric_version,
             'fabric_loader_version'        : fabric_loader_version,
+            'forge_version'                : forge_version,
+            'forge_loader_version_range'   : forge_loader_version_range,
+            'forge_version_range'          : forge_version_range,
             'java_version'                 : java_version,
             'curse_project'                : curse_project,
             'curse_page'                   : curse_page,
