@@ -2,7 +2,9 @@
 
 [Darkhax Bookshelf](https://github.com/Darkhax-Minecraft/Bookshelf)（LGPL 2.1）的非官方移植版。
 
-## Forge 版（原作只出 NeoForge／Fabric 的版本）
+## Forge 版
+
+1.20.5 和 1.21.2 沒有 Forge 版，因為 Forge 官方沒有支援這兩個版本。
 
 [下載全部 Forge 版（zip）](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-jars.zip)
 
@@ -13,7 +15,17 @@
 | 26.2 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.2-26.2.0.0.jar) | 65.1.10 | 25 |
 | 26.1.2 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.1.2-26.1.2.0.jar) | 64.1.8 | 25 |
 | 26.1.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.1.1-26.1.1.0.jar) | 63.0.2 | 25 |
+| 1.21.11 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.11-21.11.0.jar) | 61.2.6 | 21 |
+| 1.21.10 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.10-21.10.0.jar) | 60.1.18 | 21 |
+| 1.21.9 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.9-21.9.0.jar) | 59.0.5 | 21 |
+| 1.21.8 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.8-21.8.0.jar) | 58.1.26 | 21 |
+| 1.21.7 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.7-21.7.0.jar) | 57.0.3 | 21 |
+| 1.21.6 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.6-21.6.0.jar) | 56.0.9 | 21 |
+| 1.21.5 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.5-21.5.0.jar) | 55.1.18 | 21 |
+| 1.21.4 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.4-21.4.0.jar) | 54.1.22 | 21 |
+| 1.21.3 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.3-21.3.0.jar) | 53.1.16 | 21 |
 | 1.21.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.1-21.1.0.jar) | 52.0.16 | 21 |
+| 1.20.6 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.20.6-20.6.0.jar) | 50.2.17 | 21 |
 
 ## Fabric／NeoForge 版（原作沒有出的 Minecraft 版本）
 
