@@ -1,17 +1,15 @@
 plugins {
-    id 'org.spongepowered.gradle.vanilla' version '0.2.1-SNAPSHOT'
+    id 'fabric-loom' version '0.10-SNAPSHOT'
 }
 
 apply from: '../gradle/property_helper.gradle'
 
 archivesBaseName = "${mod_name}-Common-${minecraft_version}"
 
-minecraft {
-    version(minecraft_version)
-}
-
 dependencies {
-    compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modCompileOnly "net.fabricmc:fabric-loader:${fabric_loader_version}"
     implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
 }
 
@@ -24,6 +22,11 @@ processResources {
         expand buildProps
     }
 }
+
+// The common code is shared between loaders and must keep the official names.
+jar.archiveClassifier = ''
+remapJar.enabled = false
+remapSourcesJar.enabled = false
 
 // -- MAVEN PUBLISHING --
 project.publishing {
