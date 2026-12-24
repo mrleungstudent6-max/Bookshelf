@@ -11,10 +11,12 @@
 | Minecraft | Forge | 最低 Forge 版本 | Java |
 |---|---|---|---|
 | 26.4.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.4.1-26.4.1.0.jar) | 68.0.1 | 25 |
+| 26.4 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.4-26.4.0.0.jar) | 67.0.8 | 25 |
 | 26.3 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.3-26.3.0.0.jar) | 66.1.13 | 25 |
 | 26.2 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.2-26.2.0.0.jar) | 65.1.10 | 25 |
 | 26.1.2 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.1.2-26.1.2.0.jar) | 64.1.8 | 25 |
 | 26.1.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.1.1-26.1.1.0.jar) | 63.0.2 | 25 |
+| 26.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-forge-26.1-26.1.0.0.jar) | 62.0.9 | 25 |
 | 1.21.11 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.11-21.11.0.jar) | 61.2.6 | 21 |
 | 1.21.10 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.10-21.10.0.jar) | 60.1.18 | 21 |
 | 1.21.9 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.9-21.9.0.jar) | 59.0.5 | 21 |
