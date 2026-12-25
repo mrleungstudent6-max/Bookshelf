@@ -22,7 +22,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class BlockShelves extends Block {
     
     public static String[] types = new String[] { "spruce", "birch", "jungle", "acacia", "dark_oak" };
-    public static final PropertyEnum<EnumType> VARIANT = PropertyEnum.<EnumType> create("variant", EnumType.class);
+    public static final PropertyEnum VARIANT = PropertyEnum.create("variant", EnumType.class);
     
     public BlockShelves() {
         
@@ -78,7 +78,7 @@ public class BlockShelves extends Block {
     
     @Override
     @SideOnly(Side.CLIENT)
-    public void getSubBlocks (Item item, CreativeTabs tab, List<ItemStack> list) {
+    public void getSubBlocks (Item item, CreativeTabs tab, List list) {
         
         for (int meta = 0; meta < 5; meta++)
             list.add(new ItemStack(item, 1, meta));

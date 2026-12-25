@@ -22,5 +22,5 @@ public class BlockStates {
     /**
      * Used to determine the color of a block. Only supports the 16 vanilla colors.
      */
-    public static final PropertyEnum<EnumDyeColor> COLOR = PropertyEnum.create("color", EnumDyeColor.class);
+    public static final PropertyEnum COLOR = PropertyEnum.create("color", EnumDyeColor.class);
 }

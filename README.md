@@ -2,9 +2,11 @@ Bookshelf
 =========
 Bookshelf is a core mod that expands upon Forge and Minecraft by adding new utilities, hooks and events which are publicly available to every mod authors. 
 
+This branch is the Forge version for Minecraft 1.8. It is based on the 1.8.9 version (1.1.1). Minecraft 1.8 does not give potions an ID on its own, so `PotionBase` uses the first free ID, or an ID that you choose.
+
 Compilation
 ===========
-It is easy to build Bookshelf from the repository by using Forge Gradle. Bookshelf makes use of the Forge Gradle Wrapper, which is included as part of the repository. To compile the mod, simply clone or download the repository and run the 'gradlew build' command from the command line, from within the project directory. An obfuscated jar and a dev jar will be generated in the build/libs folder. 
+Gradle has to run on Java 8 to build this branch. It is easy to build Bookshelf from the repository by using Forge Gradle. Bookshelf makes use of the Forge Gradle Wrapper, which is included as part of the repository. To compile the mod, simply clone or download the repository and run the 'gradlew build' command from the command line, from within the project directory. An obfuscated jar and a dev jar will be generated in the build/libs folder. 
 
 Dev Environment
 ===============

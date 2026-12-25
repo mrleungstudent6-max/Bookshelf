@@ -89,7 +89,7 @@ public final class NBTUtils {
     public static NBTTagCompound writeInventoryToNBT (NBTTagCompound tag, InventoryBasic inventory) {
         
         if (inventory.hasCustomName())
-            tag.setString("CustomName", inventory.getName());
+            tag.setString("CustomName", inventory.getCommandSenderName());
             
         NBTTagList nbttaglist = new NBTTagList();
         

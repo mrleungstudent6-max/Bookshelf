@@ -1,57 +1,61 @@
 buildscript {
+
     repositories {
-        jcenter()
-        maven {
-            name = "forge"
-            url = "http://files.minecraftforge.net/maven"
-        }
+
+        maven { url = 'https://maven.minecraftforge.net' }
+        mavenCentral()
     }
+
     dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.0-SNAPSHOT'
     }
 }
 
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "1.1.1.0"
-group= "net.darkhax.bookshelf"
-archivesBaseName = "Bookshelf"
+sourceCompatibility = targetCompatibility = '1.7'
+
+group = 'net.darkhax.bookshelf'
+version = '1.1.1'
+archivesBaseName = 'Bookshelf-Forge-1.8'
 
 minecraft {
 
-    version = "1.8.9-11.15.1.1722"
-    runDir = "run"
-    mappings = "stable_22"
+    version = '1.8-11.14.4.1577'
+    mappings = 'stable_18'
+    runDir = 'run'
+    makeObfSourceJar = false
 }
 
-jar {
+compileJava {
 
-	manifest {
-    
-		attributes 'FMLAT': 'bookshelf_at.cfg'
-	}
+    options.encoding = 'UTF-8'
 }
 
 processResources {
 
-    inputs.property "version", project.version
-    inputs.property "mcversion", project.minecraft.version
+    inputs.property 'version', project.version
+    inputs.property 'mcversion', project.minecraft.version
 
     from(sourceSets.main.resources.srcDirs) {
-    
+
         include 'mcmod.info'
-        expand 'version':project.version, 'mcversion':project.minecraft.version
+        expand 'version': project.version, 'mcversion': project.minecraft.version
     }
-        
+
     from(sourceSets.main.resources.srcDirs) {
+
         exclude 'mcmod.info'
     }
-    	
+
     rename '(.+_at.cfg)', 'META-INF/$1'
 }
 
 jar {
+
     manifest {
-        attributes "FMLCorePlugin": "net.darkhax.bookshelf.asm.BookshelfLoadingPlugin", "FMLCorePluginContainsFMLMod": "true"
+
+        attributes 'FMLAT': 'bookshelf_at.cfg', 'FMLCorePlugin': 'net.darkhax.bookshelf.asm.BookshelfLoadingPlugin', 'FMLCorePluginContainsFMLMod': 'true'
     }
 }

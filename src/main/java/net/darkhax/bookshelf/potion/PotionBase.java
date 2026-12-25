@@ -46,7 +46,36 @@ public class PotionBase extends Potion {
      */
     public PotionBase(String location, boolean isBadEffect, int potionColor) {
         
-        super(new ResourceLocation(location), isBadEffect, potionColor);
+        this(getNextId(), location, isBadEffect, potionColor);
+    }
+    
+    /**
+     * A constructor which uses a specific numeric ID. Minecraft 1.8 has 32 potion IDs, and does
+     * not assign them to mods on its own.
+     * 
+     * @param id: The numeric ID for the Potion.
+     * @param location: A string based ID for the Potion. This is usually something like
+     *            modID:potionName
+     * @param isBadEffect: Whether or not the Potion should be considered negative.
+     * @param potionColor: A decimal based color value. See {@link Color#getRGB()}.
+     */
+    public PotionBase(int id, String location, boolean isBadEffect, int potionColor) {
+        
+        super(id, new ResourceLocation(location), isBadEffect, potionColor);
+    }
+    
+    /**
+     * Finds the first numeric potion ID that is not in use.
+     * 
+     * @return int: The free ID.
+     */
+    private static int getNextId () {
+        
+        for (int id = 1; id < Potion.potionTypes.length; id++)
+            if (Potion.potionTypes[id] == null)
+                return id;
+                
+        throw new IllegalStateException("There are no free potion IDs left!");
     }
     
     /**

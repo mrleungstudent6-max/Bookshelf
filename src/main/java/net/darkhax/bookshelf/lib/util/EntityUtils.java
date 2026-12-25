@@ -28,7 +28,7 @@ public final class EntityUtils {
      */
     public static double getDistaceFromPos (Entity entity, BlockPos pos) {
         
-        return MathsUtils.getDistanceBetweenPoints(entity.getPositionVector(), new Vec3(pos));
+        return MathsUtils.getDistanceBetweenPoints(entity.getPositionVector(), new Vec3(pos.getX(), pos.getY(), pos.getZ()));
     }
     
     /**
