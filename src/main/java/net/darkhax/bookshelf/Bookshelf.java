@@ -37,11 +37,6 @@ import net.darkhax.bookshelf.loot.condition.CheckSlimeChunk;
 import net.darkhax.bookshelf.loot.condition.CheckStructure;
 import net.darkhax.bookshelf.loot.condition.CheckVillage;
 import net.darkhax.bookshelf.loot.condition.EntityIsMob;
-import net.darkhax.bookshelf.loot.modifier.ModifierAddItem;
-import net.darkhax.bookshelf.loot.modifier.ModifierClear;
-import net.darkhax.bookshelf.loot.modifier.ModifierConvert;
-import net.darkhax.bookshelf.loot.modifier.ModifierRecipe;
-import net.darkhax.bookshelf.loot.modifier.ModifierSilkTouch;
 import net.darkhax.bookshelf.registry.RegistryHelper;
 import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.command.arguments.ArgumentSerializer;
@@ -92,18 +87,6 @@ public class Bookshelf {
         this.registry.registerLootCondition(CheckRarity.SERIALIZER);
         this.registry.registerLootCondition(CheckEnergy.SERIALIZER);
         this.registry.registerLootCondition(EntityIsMob.SERIALIZER);
-        
-        // Loot Modifier
-        this.registry.registerGlobalModifier(ModifierClear::new, "clear");
-        this.registry.registerGlobalModifier(ModifierSilkTouch::new, "silk_touch");
-        this.registry.registerGlobalModifier(ModifierConvert.SERIALIZER, "convert");
-        this.registry.registerGlobalModifier(ModifierRecipe.CRAFTING, "crafting");
-        this.registry.registerGlobalModifier(ModifierRecipe.SMELTING, "smelting");
-        this.registry.registerGlobalModifier(ModifierRecipe.BLASTING, "blasting");
-        this.registry.registerGlobalModifier(ModifierRecipe.SMOKING, "smoking");
-        this.registry.registerGlobalModifier(ModifierRecipe.CAMPFIRE, "campfire_cooking");
-        this.registry.registerGlobalModifier(ModifierRecipe.STONECUT, "stonecutting");
-        this.registry.registerGlobalModifier(ModifierAddItem.SERIALIZER, "add_item");
         
         // Recipe Types
         this.registry.registerRecipeSerializer(ShapedRecipeDamaging.SERIALIZER, "crafting_shaped_with_damage");

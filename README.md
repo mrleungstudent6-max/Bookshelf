@@ -5,9 +5,11 @@ Bookshelf is a mod that expands upon Forge and Minecraft by adding new utilities
 [![Nodecraft](https://nodecraft.com/assets/images/logo-dark.png)](https://nodecraft.com/r/darkhax)
 This project is sponsored by Nodecraft. Use code [Darkhax](https://nodecraft.com/r/darkhax) for 30% off your first month of service!
 
+This branch is the Forge version for Minecraft 1.15.1. It is based on the 1.15.2 version. The global loot modifiers are not included, because Forge does not have them in this version.
+
 Compilation
 ===========
-It is easy to build Bookshelf from the repository by using Forge Gradle. Bookshelf makes use of the Forge Gradle Wrapper, which is included as part of the repository. To compile the mod, simply clone or download the repository and run the 'gradlew build' command from the command line, from within the project directory. An obfuscated jar and a dev jar will be generated in the build/libs folder. 
+Gradle has to run on Java 17 to build this branch. It is easy to build Bookshelf from the repository by using Forge Gradle. Bookshelf makes use of the Forge Gradle Wrapper, which is included as part of the repository. To compile the mod, simply clone or download the repository and run the 'gradlew build' command from the command line, from within the project directory. An obfuscated jar and a dev jar will be generated in the build/libs folder. 
 
 Dependency Management
 =====================
