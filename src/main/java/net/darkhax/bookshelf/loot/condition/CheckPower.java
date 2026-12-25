@@ -11,7 +11,6 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * This loot condition checks if the position the loot is being generated at has redstone
@@ -34,11 +33,11 @@ public class CheckPower implements LootItemCondition {
     @Override
     public boolean test (LootContext ctx) {
         
-        final Vec3 pos = ctx.getParamOrNull(LootContextParams.ORIGIN);
+        final BlockPos pos = ctx.getParamOrNull(LootContextParams.BLOCK_POS);
         
         if (pos != null) {
             
-            return this.power.matches(ctx.getLevel().getBestNeighborSignal(new BlockPos(pos)));
+            return this.power.matches(ctx.getLevel().getBestNeighborSignal(pos));
         }
         
         return false;

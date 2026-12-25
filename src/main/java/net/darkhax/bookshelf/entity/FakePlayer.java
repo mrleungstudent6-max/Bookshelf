@@ -43,8 +43,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
-import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
-import net.minecraft.network.protocol.game.ServerboundRecipeBookSeenRecipePacket;
+import net.minecraft.network.protocol.game.ServerboundRecipeBookUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
 import net.minecraft.network.protocol.game.ServerboundResourcePackPacket;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
@@ -187,12 +186,7 @@ public class FakePlayer extends ServerPlayer {
         }
         
         @Override
-        public void handleRecipeBookSeenRecipePacket (ServerboundRecipeBookSeenRecipePacket serverboundRecipeBookSeenRecipePacket) {
-            
-        }
-        
-        @Override
-        public void handleRecipeBookChangeSettingsPacket (ServerboundRecipeBookChangeSettingsPacket serverboundRecipeBookChangeSettingsPacket) {
+        public void handleRecipeBookUpdatePacket (ServerboundRecipeBookUpdatePacket serverboundRecipeBookUpdatePacket) {
             
         }
         

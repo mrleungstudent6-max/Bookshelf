@@ -8,15 +8,12 @@ import net.darkhax.bookshelf.Bookshelf;
 import net.darkhax.bookshelf.lib.BiomeDictionary.Type;
 import net.darkhax.bookshelf.lib.BiomeDictionary;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * A loot condition that checks the biome dictionary tags of the current biome.
@@ -41,17 +38,13 @@ public class CheckBiomeTag implements LootItemCondition {
     @Override
     public boolean test (LootContext ctx) {
         
-        final Vec3 pos = ctx.getParamOrNull(LootContextParams.ORIGIN);
+        final BlockPos pos = ctx.getParamOrNull(LootContextParams.BLOCK_POS);
         
         if (pos != null) {
             
-            final Biome biome = ctx.getLevel().getBiome(new BlockPos(pos));
+            final Biome biome = ctx.getLevel().getBiome(pos);
             
-            if (biome != null) {
-                
-                final ResourceKey<Biome> biomeKey = ctx.getLevel().registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getResourceKey(biome).orElse(null);
-                return biomeKey != null && BiomeDictionary.hasType(biomeKey, biome, this.biomeType);
-            }
+            return biome != null && BiomeDictionary.hasType(biome, this.biomeType);
         }
         
         return false;
