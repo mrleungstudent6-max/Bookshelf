@@ -32,7 +32,7 @@
 
 ## Fabric／NeoForge 版（原作沒有出的 Minecraft 版本）
 
-1.20.5 至 1.21.11 需要 Java 21，1.18 需要 Java 17，1.17 需要 Java 16，1.16.5 需要 Java 8 或以上；Fabric 版另需 Fabric API。
+1.20.5 至 1.21.11 需要 Java 21，1.18 需要 Java 17，1.17 需要 Java 16，1.16.5 或更舊版本需要 Java 8 或以上；Fabric 版另需 Fabric API。
 
 [下載全部（zip）](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-all-jars.zip)
 
@@ -53,3 +53,12 @@
 | 1.18 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.18-12.0.0.jar) | － |
 | 1.17 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.17-11.0.0.jar) | － |
 | 1.16.5 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.16.5-10.4.0.jar) | － |
+| 1.16.4 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.16.4-10.4.0.jar) | － |
+| 1.16.3 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.16.3-10.4.0.jar) | － |
+| 1.16.2 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.16.2-10.4.0.jar) | － |
+| 1.16.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.16.1-10.4.0.jar) | － |
+| 1.16 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.16-10.4.0.jar) | － |
+| 1.15.2 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.15.2-10.4.0.jar) | － |
+| 1.15.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.15.1-10.4.0.jar) | － |
+| 1.15 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.15-10.4.0.jar) | － |
+| 1.14.4 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.14.4-10.4.0.jar) | － |
