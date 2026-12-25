@@ -28,7 +28,7 @@
 | 1.21.5 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.5-21.5.0.jar) | 55.1.18 | 21 |
 | 1.21.4 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.4-21.4.0.jar) | 54.1.22 | 21 |
 | 1.21.3 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.3-21.3.0.jar) | 53.1.16 | 21 |
-| 1.21.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.1-21.1.100.jar) | 52.0.16 | 21 |
+| 1.21.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.21.1-21.1.115.jar) | 52.0.16 | 21 |
 | 1.20.6 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-forge-1.20.6-20.6.0.jar) | 50.2.17 | 21 |
 | 1.18 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Forge-1.18-12.0.0.jar) | 38.0.17 | 17 |
 | 1.15.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Forge-1.15.1-5.6.0.jar) | 30.0.51 | 8 |
@@ -48,6 +48,8 @@
 
 1.20.5 至 1.21.11 需要 Java 21，1.18 需要 Java 17，1.17 需要 Java 16，1.16.5 或更舊版本需要 Java 8 或以上；Fabric 版另需 Fabric API。1.14 至 1.14.3 共用同一個 jar；1.14 和 1.14.1 請用 [Fabric API 0.3.0-pre+build.157a](https://modrinth.com/mod/fabric-api/version/0.3.0-pre+build.157a)。
 
+1.21.1 原作已有 Fabric 和 NeoForge 版（最新 21.1.81），這裡的是加強版，內容見下面「1.21.1 新增功能」。
+
 [下載全部（zip）](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-all-jars.zip)
 
 | Minecraft | Fabric | NeoForge |
@@ -62,6 +64,7 @@
 | 1.21.4 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-fabric-1.21.4-21.4.0.jar) | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-neoforge-1.21.4-21.4.0.jar) |
 | 1.21.3 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-fabric-1.21.3-21.3.0.jar) | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-neoforge-1.21.3-21.3.0.jar) |
 | 1.21.2 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-fabric-1.21.2-21.2.0.jar) | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-neoforge-1.21.2-21.2.0.jar) |
+| 1.21.1（加強版） | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-fabric-1.21.1-21.1.115.jar) | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-neoforge-1.21.1-21.1.115.jar) |
 | 1.20.6 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-fabric-1.20.6-20.6.0.jar) | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-neoforge-1.20.6-20.6.0.jar) |
 | 1.20.5 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-fabric-1.20.5-20.5.0.jar) | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-neoforge-1.20.5-20.5.0.jar) |
 | 1.18 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.18-12.0.0.jar) | － |
@@ -80,3 +83,14 @@
 | 1.14.2 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.14.3-10.4.0.jar) | － |
 | 1.14.1 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.14.3-10.4.0.jar) | － |
 | 1.14 | [下載](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/Bookshelf-Fabric-1.14.3-10.4.0.jar) | － |
+
+## 1.21.1 新增功能
+
+Forge、Fabric 和 NeoForge 的 21.1.115 都有以下功能：
+
+- 支援舊模組：仍在使用舊系統（`IContentProvider`）的模組可以和新模組一起用。原作由 21.1.76 起會令遊戲停止。
+- `/bookshelf doctor`：列出哪些模組使用 Bookshelf、各自需要的版本，以及哪些仍用舊系統。
+- `/bookshelf loot <戰利品表>`：列出會掉落的物品和機率（不計算幸運和附魔）。
+- `/bookshelf hand give`、`recipe`、`loot_table`：把手上的物品變成給予指令、配方檔或戰利品表檔，點擊文字即可複製。
+- 繁體中文翻譯（台灣、香港）。
+- 修正 NeoForge 上半透明方塊顯示成黑色（例如 Dark Utilities 的過濾方塊）。
