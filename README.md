@@ -18,7 +18,7 @@ Library mods like Bookshelf allow many seemingly unrelated mods to share parts o
 - [Debug Commands](https://github.com/Darkhax-Minecraft/Bookshelf/wiki/Commands)
 
 ## Fabric Version
-This branch is a port of the Forge version for Minecraft 1.16.5. It needs Fabric Loader 0.11.3 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) 0.42.0+1.16 or newer. The data pack features have the same names and options as the Forge version. The following things are different.
+This branch is a port of the Forge version for Minecraft 1.16.5 to Minecraft 1.16.2. It needs Fabric Loader 0.11.3 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) 0.42.0+1.16 or newer. The data pack features have the same names and options as the Forge version. The following things are different.
 
 - Global loot modifiers are a part of Bookshelf. They are read from `data/<namespace>/loot_modifiers` and must be listed in `data/forge/loot_modifiers/global_loot_modifiers.json` or `data/bookshelf/loot_modifiers/global_loot_modifiers.json`.
 - `bookshelf:nbt` and `bookshelf:compound` replace the `forge:nbt` and `forge:compound` ingredients.
