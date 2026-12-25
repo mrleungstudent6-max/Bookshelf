@@ -6,12 +6,12 @@ import com.google.gson.JsonSerializationContext;
 
 import net.darkhax.bookshelf.Bookshelf;
 import net.darkhax.bookshelf.util.LootUtils;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.advancements.critereon.MinMaxBounds.Ints;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
 /**
  * This condition checks the harvest level of the tool used.
@@ -43,13 +43,12 @@ public class CheckHarvestLevel implements LootItemCondition {
         return false;
     }
     
-    @Override
-    public LootItemConditionType getType () {
+    static class Serializer extends LootItemCondition.Serializer<CheckHarvestLevel> {
         
-        return Bookshelf.instance.conditionCheckHarvestLevel;
-    }
-    
-    static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<CheckHarvestLevel> {
+        private Serializer() {
+            
+            super(new ResourceLocation(Bookshelf.MOD_ID, "check_harvest_level"), CheckHarvestLevel.class);
+        }
         
         @Override
         public void serialize (JsonObject json, CheckHarvestLevel value, JsonSerializationContext context) {

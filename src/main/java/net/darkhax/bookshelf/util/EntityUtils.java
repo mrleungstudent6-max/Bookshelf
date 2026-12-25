@@ -67,7 +67,7 @@ public final class EntityUtils {
      */
     public static double getDistaceFromPos (Entity entity, BlockPos pos) {
         
-        return MathsUtils.getDistanceBetweenPoints(entity.position(), Vec3.atCenterOf(pos));
+        return MathsUtils.getDistanceBetweenPoints(entity.position(), new Vec3(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D));
     }
     
     /**
@@ -79,7 +79,7 @@ public final class EntityUtils {
      */
     public static void pushTowards (Entity entityToMove, Direction direction, double force) {
         
-        pushTowards(entityToMove, entityToMove.blockPosition().relative(direction.getOpposite(), 1), force);
+        pushTowards(entityToMove, new BlockPos(entityToMove.position()).relative(direction.getOpposite(), 1), force);
     }
     
     /**
@@ -91,7 +91,7 @@ public final class EntityUtils {
      */
     public static void pushTowards (Entity entityToMove, BlockPos pos, double force) {
         
-        final BlockPos entityPos = entityToMove.blockPosition();
+        final BlockPos entityPos = new BlockPos(entityToMove.position());
         final double distanceX = (double) pos.getX() - entityPos.getX();
         final double distanceY = (double) pos.getY() - entityPos.getY();
         final double distanceZ = (double) pos.getZ() - entityPos.getZ();
@@ -133,8 +133,8 @@ public final class EntityUtils {
      */
     public static void pushTowardsDirection (Entity entityToMove, Direction direction, double force) {
         
-        final BlockPos entityPos = entityToMove.blockPosition();
-        final BlockPos destination = entityToMove.blockPosition().relative(direction.getOpposite(), 1);
+        final BlockPos entityPos = new BlockPos(entityToMove.position());
+        final BlockPos destination = new BlockPos(entityToMove.position()).relative(direction.getOpposite(), 1);
         
         final double distanceX = (double) destination.getX() - entityPos.getX();
         final double distanceY = (double) destination.getY() - entityPos.getY();

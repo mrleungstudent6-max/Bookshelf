@@ -6,11 +6,11 @@ import com.google.gson.JsonSerializationContext;
 
 import net.darkhax.bookshelf.Bookshelf;
 import net.darkhax.bookshelf.util.LootUtils;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
 public class CheckItem implements LootItemCondition {
     
@@ -36,13 +36,12 @@ public class CheckItem implements LootItemCondition {
         return stack != null && this.predicate.matches(stack);
     }
     
-    @Override
-    public LootItemConditionType getType () {
+    static class Serializer extends LootItemCondition.Serializer<CheckItem> {
         
-        return Bookshelf.instance.conditionCheckItem;
-    }
-    
-    static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<CheckItem> {
+        private Serializer() {
+            
+            super(new ResourceLocation(Bookshelf.MOD_ID, "check_item"), CheckItem.class);
+        }
         
         @Override
         public void serialize (JsonObject json, CheckItem value, JsonSerializationContext context) {

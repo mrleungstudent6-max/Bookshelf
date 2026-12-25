@@ -28,13 +28,12 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.TextComponent;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -161,7 +160,7 @@ public class NetworkHelper {
     /**
      * Sends a message to all the players in a dimension.
      */
-    public void sendToDimension (ResourceKey<Level> dimension, Object message) {
+    public void sendToDimension (DimensionType dimension, Object message) {
         
         final ServerLevel level = getServer().getLevel(dimension);
         
@@ -174,7 +173,7 @@ public class NetworkHelper {
     /**
      * Sends a message to all the players that are close to a position.
      */
-    public void sendToNearbyPlayers (double x, double y, double z, double radius, ResourceKey<Level> dimension, Object message) {
+    public void sendToNearbyPlayers (double x, double y, double z, double radius, DimensionType dimension, Object message) {
         
         final ServerLevel level = getServer().getLevel(dimension);
         
@@ -187,7 +186,7 @@ public class NetworkHelper {
     /**
      * Sends a message to all the players that are close to a position.
      */
-    public void sendToNearbyPlayers (BlockPos pos, double radius, ResourceKey<Level> dimension, Object message) {
+    public void sendToNearbyPlayers (BlockPos pos, double radius, DimensionType dimension, Object message) {
         
         this.sendToNearbyPlayers(pos.getX(), pos.getY(), pos.getZ(), radius, dimension, message);
     }

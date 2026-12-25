@@ -10,6 +10,7 @@
     "MixinItemPredicate",
     "MixinLivingEntity",
     "MixinLootTable",
+    "MixinMinecraftServer",
     "MixinPotionBrewing",
     "MixinShapelessRecipe"
   ],

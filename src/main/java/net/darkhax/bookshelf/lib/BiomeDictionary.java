@@ -12,7 +12,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 
@@ -23,7 +22,7 @@ import net.minecraft.world.level.biome.Biomes;
  */
 public final class BiomeDictionary {
     
-    private static final Map<ResourceKey<Biome>, Set<Type>> BIOMES = new ConcurrentHashMap<>();
+    private static final Map<Biome, Set<Type>> BIOMES = new ConcurrentHashMap<>();
     
     private BiomeDictionary() {
         
@@ -32,7 +31,7 @@ public final class BiomeDictionary {
     /**
      * Adds types to a biome. Mods can use this to describe their own biomes.
      */
-    public static void addTypes (ResourceKey<Biome> biome, Type... types) {
+    public static void addTypes (Biome biome, Type... types) {
         
         final Set<Type> biomeTypes = BIOMES.computeIfAbsent(biome, key -> ConcurrentHashMap.newKeySet());
         biomeTypes.addAll(Arrays.asList(types));
@@ -46,7 +45,7 @@ public final class BiomeDictionary {
     /**
      * Gets all the types that have been added to a biome.
      */
-    public static Set<Type> getTypes (ResourceKey<Biome> biome) {
+    public static Set<Type> getTypes (Biome biome) {
         
         return Collections.unmodifiableSet(BIOMES.getOrDefault(biome, Collections.emptySet()));
     }
@@ -54,9 +53,9 @@ public final class BiomeDictionary {
     /**
      * Gets all the biomes that have been given a type.
      */
-    public static Set<ResourceKey<Biome>> getBiomes (Type type) {
+    public static Set<Biome> getBiomes (Type type) {
         
-        final Set<ResourceKey<Biome>> found = new HashSet<>();
+        final Set<Biome> found = new HashSet<>();
         BIOMES.forEach( (biome, types) -> {
             
             if (types.contains(type)) {
@@ -67,18 +66,13 @@ public final class BiomeDictionary {
         return found;
     }
     
-    public static boolean hasType (ResourceKey<Biome> biome, Type type) {
-        
-        return getTypes(biome).contains(type);
-    }
-    
     /**
      * Checks if a biome has a type. Biomes that nobody has described are matched using their
      * vanilla category instead.
      */
-    public static boolean hasType (ResourceKey<Biome> key, Biome biome, Type type) {
+    public static boolean hasType (Biome biome, Type type) {
         
-        return BIOMES.containsKey(key) ? hasType(key, type) : type == Type.fromCategory(biome.getBiomeCategory());
+        return BIOMES.containsKey(biome) ? getTypes(biome).contains(type) : type == Type.fromCategory(biome.getBiomeCategory());
     }
     
     /**
@@ -179,7 +173,7 @@ public final class BiomeDictionary {
         addTypes(Biomes.TAIGA, Type.COLD, Type.CONIFEROUS, Type.FOREST, Type.OVERWORLD);
         addTypes(Biomes.SWAMP, Type.WET, Type.SWAMP, Type.OVERWORLD);
         addTypes(Biomes.RIVER, Type.RIVER, Type.OVERWORLD);
-        addTypes(Biomes.NETHER_WASTES, Type.HOT, Type.DRY, Type.NETHER);
+        addTypes(Biomes.NETHER, Type.HOT, Type.DRY, Type.NETHER);
         addTypes(Biomes.THE_END, Type.COLD, Type.DRY, Type.END);
         addTypes(Biomes.FROZEN_OCEAN, Type.COLD, Type.OCEAN, Type.SNOWY, Type.OVERWORLD);
         addTypes(Biomes.FROZEN_RIVER, Type.COLD, Type.RIVER, Type.SNOWY, Type.OVERWORLD);
@@ -246,9 +240,5 @@ public final class BiomeDictionary {
         addTypes(Biomes.MODIFIED_BADLANDS_PLATEAU, Type.HOT, Type.DRY, Type.SPARSE, Type.MOUNTAIN, Type.RARE, Type.OVERWORLD, Type.PLATEAU, Type.MODIFIED);
         addTypes(Biomes.BAMBOO_JUNGLE, Type.HOT, Type.WET, Type.RARE, Type.JUNGLE, Type.OVERWORLD);
         addTypes(Biomes.BAMBOO_JUNGLE_HILLS, Type.HOT, Type.WET, Type.RARE, Type.JUNGLE, Type.HILLS, Type.OVERWORLD);
-        addTypes(Biomes.SOUL_SAND_VALLEY, Type.HOT, Type.DRY, Type.NETHER);
-        addTypes(Biomes.CRIMSON_FOREST, Type.HOT, Type.DRY, Type.NETHER, Type.FOREST);
-        addTypes(Biomes.WARPED_FOREST, Type.HOT, Type.DRY, Type.NETHER, Type.FOREST);
-        addTypes(Biomes.BASALT_DELTAS, Type.HOT, Type.DRY, Type.NETHER);
     }
 }

@@ -74,7 +74,7 @@ public class BannerRegistry {
         
         final ResourceLocation regId = new ResourceLocation(this.ownerId, id);
         final String snakeName = regId.toString().replace(':', '_');
-        final BannerPattern pattern = createPattern(snakeName.toUpperCase(Locale.ROOT), snakeName, hasItem);
+        final BannerPattern pattern = createPattern(snakeName.toUpperCase(Locale.ROOT), snakeName);
         this.patterns.put(regId, pattern);
         return pattern;
     }
@@ -92,9 +92,9 @@ public class BannerRegistry {
     /**
      * Adds a new value to the banner pattern enum. The hash and file name are the same.
      */
-    private static synchronized BannerPattern createPattern (String enumName, String name, boolean hasItem) {
+    private static synchronized BannerPattern createPattern (String enumName, String name) {
         
-        final BannerPattern pattern = AccessorBannerPattern.bookshelf$create(enumName, BannerPattern.values().length, name, name, hasItem);
+        final BannerPattern pattern = AccessorBannerPattern.bookshelf$create(enumName, BannerPattern.values().length, name, name);
         ((IBannerPatternValues) (Object) BannerPattern.BASE).bookshelf$addValue(pattern);
         return pattern;
     }
