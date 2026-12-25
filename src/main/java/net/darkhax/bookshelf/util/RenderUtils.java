@@ -289,9 +289,8 @@ public final class RenderUtils {
         catch (final Throwable throwable) {
             
             final CrashReport crashreport = CrashReport.forThrowable(throwable, "Tesselating block model");
-            final CrashReportCategory crashreportcategory = crashreport.addCategory("Block model being tesselated");
+            final CrashReportCategory crashreportcategory = crashreport.addCategory("Block model being tesselated (Using AO: " + useAO + ")");
             CrashReportCategory.populateBlockDetails(crashreportcategory, pos, state);
-            crashreportcategory.setDetail("Using AO", useAO);
             throw new ReportedException(crashreport);
         }
     }

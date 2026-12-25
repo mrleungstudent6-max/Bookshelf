@@ -49,6 +49,6 @@ public class NetworkContext {
      */
     public CompletableFuture<Void> enqueueWork (Runnable work) {
         
-        return this.executor.submit(work);
+        return CompletableFuture.runAsync(work, this.executor);
     }
 }

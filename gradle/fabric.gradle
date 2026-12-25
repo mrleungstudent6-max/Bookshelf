@@ -25,6 +25,22 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${getRequiredString('fabric_loader_version')}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${getRequiredString('fabric_version')}"
+    
+    // Fabric API for Minecraft 1.14 to 1.14.3 does not have all the modules that Bookshelf uses, so
+    // the modules that are needed are included in the mod.
+    [
+        'fabric-api-base:0.1.2+de26dc4942',
+        'fabric-networking-api-v1:1.0.1+4ea4772942',
+        'fabric-command-api-v1:1.0.2+4ea4772942',
+        'fabric-rendering-fluids-v1:0.1.0+dc4c57c236',
+        'fabric-textures-v0:0.1.4+792c1c3536',
+        'fabric-tag-extensions-v0:0.1.1+c189dc5c36',
+        'fabric-mining-levels-v0:0.1.0+ab421b9c36'
+    ].each {
+        
+        include("net.fabricmc.fabric-api:${it}") { transitive = false }
+    }
+    
     compileOnly group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
 }
 
@@ -39,7 +55,7 @@ processResources {
         'modHomepage': project.ext.modHomepage,
         'modSource': project.ext.modSource,
         'modIssues': project.ext.modIssues,
-        'mcVersion': project.ext.mcVersion,
+        'mcRange': getRequiredString('minecraft_range'),
         'loaderVersion': getRequiredString('fabric_loader_version'),
         'fabricVersion': getRequiredString('fabric_version')
     ]

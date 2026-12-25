@@ -18,7 +18,7 @@ Library mods like Bookshelf allow many seemingly unrelated mods to share parts o
 - [Debug Commands](https://github.com/Darkhax-Minecraft/Bookshelf/wiki/Commands)
 
 ## Fabric Version
-This branch is a port of the Forge version for Minecraft 1.16.5 to Minecraft 1.14.4. It needs Fabric Loader 0.11.3 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) 0.28.5+1.14 or newer. The data pack features have the same names and options as the Forge version. The following things are different.
+This branch is a port of the Forge version for Minecraft 1.16.5 to Minecraft 1.14, 1.14.1, 1.14.2 and 1.14.3. One file works with all of these versions. It needs Fabric Loader 0.11.3 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) 0.3.0 or newer. For Minecraft 1.14 and 1.14.1, use Fabric API 0.3.0-pre+build.157a, because the version for 1.14 (0.2.7) does not have the needed modules. The modules that Fabric API does not have for these versions are included in the mod. The data pack features have the same names and options as the Forge version. The following things are different.
 
 - Global loot modifiers are a part of Bookshelf. They are read from `data/<namespace>/loot_modifiers` and must be listed in `data/forge/loot_modifiers/global_loot_modifiers.json` or `data/bookshelf/loot_modifiers/global_loot_modifiers.json`.
 - `bookshelf:nbt` and `bookshelf:compound` replace the `forge:nbt` and `forge:compound` ingredients.
@@ -31,4 +31,4 @@ This branch is a port of the Forge version for Minecraft 1.16.5 to Minecraft 1.1
 - Fabric does not have tags for enchantments, potions, or tile entities, so the serializers for these tags are not available.
 
 ## Building
-Run `./gradlew build` using Java 16 or 17. The mod will be in `build/libs`. The game itself can use Java 8.
+There are no official mappings for these versions, so the mod is compiled against Minecraft 1.14.4. Code that changed in 1.14.4 is not used directly. Run `./gradlew build` using Java 16 or 17. The mod will be in `build/libs`. The game itself can use Java 8.

@@ -12,9 +12,12 @@
     "MixinLootTable",
     "MixinMinecraftServer",
     "MixinPotionBrewing",
+    "MixinServerGamePacketListenerImpl",
+    "MixinServerLoginPacketListenerImpl",
     "MixinShapelessRecipe"
   ],
   "client": [
+    "client.MixinClientHandshakePacketListenerImpl",
     "client.MixinClientPacketListener"
   ],
   "injectors": {

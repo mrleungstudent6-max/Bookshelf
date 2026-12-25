@@ -1,5 +1,5 @@
 // Sets the name of files to ModName-Fabric-MCVersion.
-archivesBaseName = "${mod_name}-Fabric-${minecraft_version}"
+archivesBaseName = "${mod_name}-Fabric-${file_minecraft_version}"
 
 java {
 
