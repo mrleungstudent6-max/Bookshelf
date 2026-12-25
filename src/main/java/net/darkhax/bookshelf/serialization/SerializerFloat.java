@@ -43,7 +43,7 @@ public final class SerializerFloat implements ISerializer<Float> {
     @Override
     public Tag writeNBT (Float toWrite) {
         
-        return FloatTag.valueOf(toWrite);
+        return new FloatTag(toWrite);
     }
     
     @Override

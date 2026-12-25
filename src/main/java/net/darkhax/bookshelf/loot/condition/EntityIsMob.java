@@ -5,12 +5,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 
 import net.darkhax.bookshelf.Bookshelf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.storage.loot.LootContext.EntityTarget;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
 /**
  * This condition checks if a mob is an instance of the Enemy type.
@@ -32,16 +32,11 @@ public class EntityIsMob implements LootItemCondition {
         return ctx.getParamOrNull(this.target.getParam()) instanceof Enemy;
     }
     
-    @Override
-    public LootItemConditionType getType () {
+    static class Serializer extends LootItemCondition.Serializer<EntityIsMob> {
         
-        return Bookshelf.instance.conditionIsMob;
-    }
-    
-    private static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<EntityIsMob> {
-        
-        protected Serializer() {
+        private Serializer() {
             
+            super(new ResourceLocation(Bookshelf.MOD_ID, "is_mob"), EntityIsMob.class);
         }
         
         @Override

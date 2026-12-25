@@ -19,9 +19,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
@@ -46,9 +44,14 @@ public class CommandHand {
         final ServerPlayer player = context.getSource().getPlayerOrException();
         final String outputText = type.converter.apply(player.getMainHandItem());
         
-        final Component component = ComponentUtils.wrapInSquareBrackets(new TextComponent(outputText).withStyle( (style) -> {
-            return style.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, outputText)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableComponent("chat.copy.click"))).withInsertion(outputText);
-        }));
+        final Component text = new TextComponent(outputText).withStyle(style -> {
+            
+            style.setColor(ChatFormatting.GREEN);
+            style.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, outputText));
+            style.setInsertion(outputText);
+        });
+        
+        final Component component = ComponentUtils.wrapInSquareBrackets(text);
         
         context.getSource().sendSuccess(component, false);
         

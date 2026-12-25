@@ -43,7 +43,7 @@ public final class SerializerByte implements ISerializer<Byte> {
     @Override
     public Tag writeNBT (Byte toWrite) {
         
-        return ByteTag.valueOf(toWrite);
+        return new ByteTag(toWrite);
     }
     
     @Override

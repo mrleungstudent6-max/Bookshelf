@@ -65,7 +65,7 @@ public final class SerializerResourceLocation implements ISerializer<ResourceLoc
     @Override
     public Tag writeNBT (ResourceLocation toWrite) {
         
-        return StringTag.valueOf(toWrite.toString());
+        return new StringTag(toWrite.toString());
     }
     
     @Override

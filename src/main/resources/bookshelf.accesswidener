@@ -5,6 +5,9 @@ extendable class net/minecraft/world/item/crafting/Ingredient
 accessible class net/minecraft/world/item/crafting/Ingredient$Value
 accessible method net/minecraft/world/item/crafting/Ingredient <init> (Ljava/util/stream/Stream;)V
 accessible method net/minecraft/world/item/crafting/Ingredient dissolve ()V
+accessible method net/minecraft/world/item/crafting/Ingredient fromValues (Ljava/util/stream/Stream;)Lnet/minecraft/world/item/crafting/Ingredient;
+accessible class net/minecraft/world/item/crafting/Ingredient$ItemValue
+accessible method net/minecraft/world/item/crafting/Ingredient$ItemValue <init> (Lnet/minecraft/world/item/ItemStack;)V
 accessible field net/minecraft/world/item/crafting/Ingredient itemStacks [Lnet/minecraft/world/item/ItemStack;
 
 # Recipes
@@ -16,8 +19,6 @@ accessible method net/minecraft/world/item/crafting/ShapedRecipe keyFromJson (Lc
 accessible method net/minecraft/world/item/crafting/ShapedRecipe patternFromJson (Lcom/google/gson/JsonArray;)[Ljava/lang/String;
 accessible method net/minecraft/world/item/crafting/ShapedRecipe dissolvePattern ([Ljava/lang/String;Ljava/util/Map;II)Lnet/minecraft/core/NonNullList;
 accessible method net/minecraft/world/item/crafting/ShapedRecipe shrink ([Ljava/lang/String;)[Ljava/lang/String;
-accessible field net/minecraft/world/item/crafting/UpgradeRecipe base Lnet/minecraft/world/item/crafting/Ingredient;
-accessible field net/minecraft/world/item/crafting/UpgradeRecipe addition Lnet/minecraft/world/item/crafting/Ingredient;
 
 # Items
 accessible field net/minecraft/world/item/Item category Lnet/minecraft/world/item/CreativeModeTab;
@@ -41,8 +42,7 @@ accessible field net/minecraft/world/level/storage/loot/LootContext$Builder para
 accessible field net/minecraft/world/level/storage/loot/LootContext$Builder dynamicDrops Ljava/util/Map;
 
 # Rendering
-accessible method net/minecraft/client/renderer/block/ModelBlockRenderer renderModelFaceFlat (Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;IIZLcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Ljava/util/List;Ljava/util/BitSet;)V
-accessible field net/minecraft/client/renderer/RenderStateShard name Ljava/lang/String;
+accessible method net/minecraft/client/renderer/block/ModelBlockRenderer renderModelFaceFlat (Lnet/minecraft/world/level/BlockAndBiomeGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;IZLcom/mojang/blaze3d/vertex/BufferBuilder;Ljava/util/List;Ljava/util/BitSet;)V
 
 # Networking
 accessible field net/minecraft/client/multiplayer/ClientHandshakePacketListenerImpl connection Lnet/minecraft/network/Connection;
@@ -51,6 +51,8 @@ accessible field net/minecraft/client/multiplayer/ClientHandshakePacketListenerI
 accessible method net/minecraft/data/recipes/RecipeProvider saveRecipe (Lnet/minecraft/data/HashCache;Lcom/google/gson/JsonObject;Ljava/nio/file/Path;)V
 
 # Client methods that are needed on both sides
-accessible method net/minecraft/network/chat/Style <init> (Lnet/minecraft/network/chat/TextColor;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Lnet/minecraft/network/chat/ClickEvent;Lnet/minecraft/network/chat/HoverEvent;Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;)V
 accessible field net/minecraft/world/effect/MobEffect category Lnet/minecraft/world/effect/MobEffectCategory;
 accessible field net/minecraft/world/item/SpawnEggItem BY_ID Ljava/util/Map;
+
+# Loot conditions
+accessible field net/minecraft/world/level/storage/loot/LootTables GSON Lcom/google/gson/Gson;

@@ -43,7 +43,7 @@ public final class SerializerInteger implements ISerializer<Integer> {
     @Override
     public Tag writeNBT (Integer toWrite) {
         
-        return IntTag.valueOf(toWrite);
+        return new IntTag(toWrite);
     }
     
     @Override

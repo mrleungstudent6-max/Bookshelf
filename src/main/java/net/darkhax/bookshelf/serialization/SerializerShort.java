@@ -43,7 +43,7 @@ public final class SerializerShort implements ISerializer<Short> {
     @Override
     public Tag writeNBT (Short toWrite) {
         
-        return ShortTag.valueOf(toWrite);
+        return new ShortTag(toWrite);
     }
     
     @Override

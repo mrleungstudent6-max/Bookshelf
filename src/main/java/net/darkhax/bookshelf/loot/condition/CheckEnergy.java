@@ -9,14 +9,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 
 import net.darkhax.bookshelf.Bookshelf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.advancements.critereon.MinMaxBounds.Ints;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * This loot condition checks if the block of the loot generation has a certain amount of
@@ -56,11 +55,11 @@ public class CheckEnergy implements LootItemCondition {
     @Override
     public boolean test (LootContext ctx) {
         
-        final Vec3 pos = ctx.getParamOrNull(LootContextParams.ORIGIN);
+        final BlockPos pos = ctx.getParamOrNull(LootContextParams.BLOCK_POS);
         
         if (pos != null) {
             
-            final BlockEntity tile = ctx.getLevel().getBlockEntity(new BlockPos(pos));
+            final BlockEntity tile = ctx.getLevel().getBlockEntity(pos);
             
             if (tile != null) {
                 
@@ -79,13 +78,12 @@ public class CheckEnergy implements LootItemCondition {
         return false;
     }
     
-    @Override
-    public LootItemConditionType getType () {
+    static class Serializer extends LootItemCondition.Serializer<CheckEnergy> {
         
-        return Bookshelf.instance.conditionCheckEnergy;
-    }
-    
-    static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<CheckEnergy> {
+        private Serializer() {
+            
+            super(new ResourceLocation(Bookshelf.MOD_ID, "check_forge_energy"), CheckEnergy.class);
+        }
         
         @Override
         public void serialize (JsonObject json, CheckEnergy value, JsonSerializationContext context) {

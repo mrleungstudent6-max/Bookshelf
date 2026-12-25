@@ -43,7 +43,7 @@ public final class SerializerLong implements ISerializer<Long> {
     @Override
     public Tag writeNBT (Long toWrite) {
         
-        return LongTag.valueOf(toWrite);
+        return new LongTag(toWrite);
     }
     
     @Override

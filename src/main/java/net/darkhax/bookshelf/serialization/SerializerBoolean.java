@@ -42,7 +42,7 @@ public final class SerializerBoolean implements ISerializer<Boolean> {
     @Override
     public Tag writeNBT (Boolean toWrite) {
         
-        return ByteTag.valueOf(toWrite);
+        return new ByteTag((byte) (toWrite ? 1 : 0));
     }
     
     @Override

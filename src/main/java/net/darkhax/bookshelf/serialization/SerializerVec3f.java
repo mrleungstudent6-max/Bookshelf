@@ -11,6 +11,7 @@ import com.mojang.math.Vector3f;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.phys.Vec3;
 
 public class SerializerVec3f implements ISerializer<Vector3f> {
     
@@ -23,7 +24,7 @@ public class SerializerVec3f implements ISerializer<Vector3f> {
         
         if (values.size() == 3) {
             
-            return new Vector3f(values.get(0), values.get(1), values.get(2));
+            return new Vector3f(new Vec3(values.get(0), values.get(1), values.get(2)));
         }
         
         throw new JsonParseException("Expected 3 elements, had " + values.size() + " instead.");
@@ -42,7 +43,7 @@ public class SerializerVec3f implements ISerializer<Vector3f> {
         
         if (values.size() == 3) {
             
-            return new Vector3f(values.get(0), values.get(1), values.get(2));
+            return new Vector3f(new Vec3(values.get(0), values.get(1), values.get(2)));
         }
         
         throw new IllegalStateException("Expected 3 elements, had " + values.size() + " instead.");
@@ -73,7 +74,7 @@ public class SerializerVec3f implements ISerializer<Vector3f> {
             final float x = tag.getFloat("x");
             final float y = tag.getFloat("y");
             final float z = tag.getFloat("z");
-            return new Vector3f(x, y, z);
+            return new Vector3f(new Vec3(x, y, z));
         }
         
         throw new IllegalArgumentException("Expected NBT to be a compound tag. Class was " + nbt.getClass() + " with ID " + nbt.getId() + " instead.");

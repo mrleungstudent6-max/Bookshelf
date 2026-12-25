@@ -1,17 +1,21 @@
 package net.darkhax.bookshelf.registry;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import javax.annotation.Nullable;
 
 import org.apache.logging.log4j.Logger;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.npc.VillagerTrades.ItemListing;
 
 public class TradeRegistry {
@@ -68,7 +72,8 @@ public class TradeRegistry {
                 throw new IllegalArgumentException("Tried to register a trade to a profession level that does not exist!");
             }
             
-            TradeOfferHelper.registerVillagerOffers(profession, level, offers -> offers.addAll(tradesForLevel));
+            final Int2ObjectMap<ItemListing[]> vanillaTrades = VillagerTrades.TRADES.computeIfAbsent(profession, key -> new Int2ObjectOpenHashMap<>());
+            vanillaTrades.put(level.intValue(), join(vanillaTrades.get(level.intValue()), tradesForLevel));
         }));
     }
     
@@ -86,7 +91,14 @@ public class TradeRegistry {
     
     private void registerWanderingTrades () {
         
-        TradeOfferHelper.registerWanderingTraderOffers(1, offers -> offers.addAll(this.basicTrades));
-        TradeOfferHelper.registerWanderingTraderOffers(2, offers -> offers.addAll(this.rareTrades));
+        VillagerTrades.WANDERING_TRADER_TRADES.put(1, join(VillagerTrades.WANDERING_TRADER_TRADES.get(1), this.basicTrades));
+        VillagerTrades.WANDERING_TRADER_TRADES.put(2, join(VillagerTrades.WANDERING_TRADER_TRADES.get(2), this.rareTrades));
+    }
+    
+    private static ItemListing[] join (@Nullable ItemListing[] existing, List<ItemListing> added) {
+        
+        final List<ItemListing> joined = new ArrayList<>(existing != null ? Arrays.asList(existing) : Collections.emptyList());
+        joined.addAll(added);
+        return joined.toArray(new ItemListing[0]);
     }
 }

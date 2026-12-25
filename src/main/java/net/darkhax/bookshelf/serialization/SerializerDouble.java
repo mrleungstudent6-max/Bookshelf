@@ -42,7 +42,7 @@ public final class SerializerDouble implements ISerializer<Double> {
     @Override
     public Tag writeNBT (Double toWrite) {
         
-        return DoubleTag.valueOf(toWrite);
+        return new DoubleTag(toWrite);
     }
     
     @Override

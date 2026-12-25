@@ -5,7 +5,7 @@ import java.util.Optional;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.math.Vector3f;
 
 import net.darkhax.bookshelf.serialization.ISerializer;
@@ -13,7 +13,6 @@ import net.darkhax.bookshelf.serialization.Serializers;
 import net.darkhax.bookshelf.util.RenderUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
@@ -84,24 +83,24 @@ public class DisplayableBlockState {
     }
     
     @Environment(EnvType.CLIENT)
-    public void render (Level world, BlockPos pos, PoseStack matrix, MultiBufferSource buffer, int light, int overlay, Direction... preferredSides) {
+    public void render (Level world, BlockPos pos, int light, Direction... preferredSides) {
         
-        matrix.pushPose();
+        GlStateManager.pushMatrix();
         
         if (this.getScale().isPresent()) {
             
             final Vector3f vec = this.getScale().get();
-            matrix.scale(vec.x(), vec.y(), vec.z());
+            GlStateManager.scalef(vec.x(), vec.y(), vec.z());
         }
         
         if (this.getOffset().isPresent()) {
             
             final Vector3f vec = this.getOffset().get();
-            matrix.translate(vec.x(), vec.y(), vec.z());
+            GlStateManager.translatef(vec.x(), vec.y(), vec.z());
         }
         
-        RenderUtils.renderState(this.state, world, pos, matrix, buffer, light, overlay, this.renderFluid, preferredSides);
-        matrix.popPose();
+        RenderUtils.renderState(this.state, world, pos, light, this.renderFluid, preferredSides);
+        GlStateManager.popMatrix();
     }
     
     static class Serializer implements ISerializer<DisplayableBlockState> {

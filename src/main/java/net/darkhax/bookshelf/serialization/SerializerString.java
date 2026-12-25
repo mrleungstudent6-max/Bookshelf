@@ -42,7 +42,7 @@ public final class SerializerString implements ISerializer<String> {
     @Override
     public Tag writeNBT (String toWrite) {
         
-        return StringTag.valueOf(toWrite);
+        return new StringTag(toWrite);
     }
     
     @Override

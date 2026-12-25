@@ -66,7 +66,7 @@ public class InventoryUtils {
         
         else if (block instanceof ChestBlock && tileEntity instanceof ChestBlockEntity) {
             
-            inventory = ChestBlock.getContainer((ChestBlock) block, state, world, pos, true);
+            inventory = ChestBlock.getContainer(state, world, pos, true);
         }
         
         else if (tileEntity instanceof Container) {

@@ -30,7 +30,6 @@ public class ModifierRecipe extends LootModifier {
     public static final LootModifierSerializer SMOKING = createModifier(conditions -> new ModifierRecipe(conditions, RecipeType.SMOKING));
     public static final LootModifierSerializer CAMPFIRE = createModifier(conditions -> new ModifierRecipe(conditions, RecipeType.CAMPFIRE_COOKING));
     public static final LootModifierSerializer STONECUT = createModifier(conditions -> new ModifierRecipe(conditions, RecipeType.STONECUTTING));
-    public static final LootModifierSerializer SMITHING = createModifier(conditions -> new ModifierRecipe(conditions, RecipeType.SMITHING));
     
     private final RecipeType recipeType;
     

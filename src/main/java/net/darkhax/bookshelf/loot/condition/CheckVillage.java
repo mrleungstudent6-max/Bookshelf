@@ -5,9 +5,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 
 import net.darkhax.bookshelf.Bookshelf;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
 /**
  * A loot condition that checks for a village.
@@ -26,13 +27,12 @@ public class CheckVillage extends LootConditionPositional {
         return ctx.getLevel().isVillage(pos);
     }
     
-    @Override
-    public LootItemConditionType getType () {
+    static class Serializer extends LootItemCondition.Serializer<CheckVillage> {
         
-        return Bookshelf.instance.conditionCheckVillage;
-    }
-    
-    private static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<CheckVillage> {
+        private Serializer() {
+            
+            super(new ResourceLocation(Bookshelf.MOD_ID, "check_village"), CheckVillage.class);
+        }
         
         private final CheckVillage instance = new CheckVillage();
         

@@ -5,13 +5,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 
 import net.darkhax.bookshelf.Bookshelf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.advancements.critereon.MinMaxBounds.Ints;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * This loot condition checks if the position the loot is being generated at has redstone
@@ -34,23 +33,22 @@ public class CheckPower implements LootItemCondition {
     @Override
     public boolean test (LootContext ctx) {
         
-        final Vec3 pos = ctx.getParamOrNull(LootContextParams.ORIGIN);
+        final BlockPos pos = ctx.getParamOrNull(LootContextParams.BLOCK_POS);
         
         if (pos != null) {
             
-            return this.power.matches(ctx.getLevel().getBestNeighborSignal(new BlockPos(pos)));
+            return this.power.matches(ctx.getLevel().getBestNeighborSignal(pos));
         }
         
         return false;
     }
     
-    @Override
-    public LootItemConditionType getType () {
+    static class Serializer extends LootItemCondition.Serializer<CheckPower> {
         
-        return Bookshelf.instance.conditionCheckPower;
-    }
-    
-    static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<CheckPower> {
+        private Serializer() {
+            
+            super(new ResourceLocation(Bookshelf.MOD_ID, "check_power"), CheckPower.class);
+        }
         
         @Override
         public void serialize (JsonObject json, CheckPower value, JsonSerializationContext context) {

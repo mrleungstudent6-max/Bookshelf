@@ -36,10 +36,10 @@ public abstract class TileEntityBasic extends BlockEntity implements BlockEntity
     }
     
     @Override
-    public void load (BlockState state, CompoundTag dataTag) {
+    public void load (CompoundTag dataTag) {
         
         this.deserialize(dataTag);
-        super.load(state, dataTag);
+        super.load(dataTag);
     }
     
     @Override

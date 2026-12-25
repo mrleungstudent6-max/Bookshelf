@@ -34,9 +34,6 @@ import net.darkhax.bookshelf.crafting.predicate.ItemPredicateModid;
 import net.darkhax.bookshelf.crafting.predicate.ItemPredicates;
 import net.darkhax.bookshelf.crafting.recipes.ShapedRecipeDamaging;
 import net.darkhax.bookshelf.crafting.recipes.ShapelessRecipeDamage;
-import net.darkhax.bookshelf.crafting.recipes.smithing.SmithingRecipeEnchantment;
-import net.darkhax.bookshelf.crafting.recipes.smithing.SmithingRecipeFont;
-import net.darkhax.bookshelf.crafting.recipes.smithing.SmithingRecipeRepairCost;
 import net.darkhax.bookshelf.internal.command.ArgumentTypeHandOutput;
 import net.darkhax.bookshelf.internal.command.CommandHand;
 import net.darkhax.bookshelf.internal.command.CommandLootChest;
@@ -62,12 +59,10 @@ import net.darkhax.bookshelf.loot.modifier.ModifierRecipe;
 import net.darkhax.bookshelf.loot.modifier.ModifierSilkTouch;
 import net.darkhax.bookshelf.registry.RegistryHelper;
 import net.darkhax.bookshelf.supporters.SupporterHandler;
-import net.darkhax.bookshelf.util.PlayerUtils;
-import net.darkhax.bookshelf.util.ServerUtils;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.tool.attribute.v1.FabricToolTags;
+import net.fabricmc.fabric.api.tools.FabricToolTags;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.synchronization.EmptyArgumentSerializer;
@@ -80,7 +75,6 @@ import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
 public final class Bookshelf implements ModInitializer {
     
@@ -99,20 +93,6 @@ public final class Bookshelf implements ModInitializer {
     public static final Logger LOG = LogManager.getLogger(MOD_NAME);
     
     private final RegistryHelper registry = new RegistryHelper(MOD_ID, LOG);
-    
-    public final LootItemConditionType conditionIsMob;
-    public final LootItemConditionType conditionCheckVillage;
-    public final LootItemConditionType conditionCheckStructure;
-    public final LootItemConditionType conditionCheckSlimeChunk;
-    public final LootItemConditionType conditionCheckRarity;
-    public final LootItemConditionType conditionCheckRaid;
-    public final LootItemConditionType conditionCheckPower;
-    public final LootItemConditionType conditionCheckItem;
-    public final LootItemConditionType conditionCheckHarvestLevel;
-    public final LootItemConditionType conditionCheckEnergy;
-    public final LootItemConditionType conditionCheckEnchantability;
-    public final LootItemConditionType conditionCheckBiomeTag;
-    public final LootItemConditionType conditionCheckDimension;
     
     public Bookshelf() {
         
@@ -136,23 +116,22 @@ public final class Bookshelf implements ModInitializer {
         this.registry.lootModifiers.register(ModifierRecipe.SMOKING, "smoking");
         this.registry.lootModifiers.register(ModifierRecipe.CAMPFIRE, "campfire_cooking");
         this.registry.lootModifiers.register(ModifierRecipe.STONECUT, "stonecutting");
-        this.registry.lootModifiers.register(ModifierRecipe.SMITHING, "smithing");
         this.registry.lootModifiers.register(ModifierAddItem.SERIALIZER, "add_item");
         
         // Loot Conditions
-        this.conditionIsMob = this.registry.lootConditions.register(EntityIsMob.SERIALIZER, "is_mob");
-        this.conditionCheckVillage = this.registry.lootConditions.register(CheckVillage.SERIALIZER, "check_village");
-        this.conditionCheckStructure = this.registry.lootConditions.register(CheckStructure.SERIALIZER, "check_structure");
-        this.conditionCheckSlimeChunk = this.registry.lootConditions.register(CheckSlimeChunk.SERIALIZER, "slime_chunk");
-        this.conditionCheckRarity = this.registry.lootConditions.register(CheckRarity.SERIALIZER, "check_rarity");
-        this.conditionCheckRaid = this.registry.lootConditions.register(CheckRaid.SERIALIZER, "check_raid");
-        this.conditionCheckPower = this.registry.lootConditions.register(CheckPower.SERIALIZER, "check_power");
-        this.conditionCheckItem = this.registry.lootConditions.register(CheckItem.SERIALIZER, "check_item");
-        this.conditionCheckHarvestLevel = this.registry.lootConditions.register(CheckHarvestLevel.SERIALIZER, "check_harvest_level");
-        this.conditionCheckEnergy = this.registry.lootConditions.register(CheckEnergy.SERIALIZER, "check_forge_energy");
-        this.conditionCheckEnchantability = this.registry.lootConditions.register(CheckEnchantability.SERIALIZER, "check_enchantability");
-        this.conditionCheckBiomeTag = this.registry.lootConditions.register(CheckBiomeTag.SERIALIZER, "check_biome_tag");
-        this.conditionCheckDimension = this.registry.lootConditions.register(CheckDimensionId.SERIALIZER, "check_dimension");
+        this.registry.lootConditions.register(EntityIsMob.SERIALIZER);
+        this.registry.lootConditions.register(CheckVillage.SERIALIZER);
+        this.registry.lootConditions.register(CheckStructure.SERIALIZER);
+        this.registry.lootConditions.register(CheckSlimeChunk.SERIALIZER);
+        this.registry.lootConditions.register(CheckRarity.SERIALIZER);
+        this.registry.lootConditions.register(CheckRaid.SERIALIZER);
+        this.registry.lootConditions.register(CheckPower.SERIALIZER);
+        this.registry.lootConditions.register(CheckItem.SERIALIZER);
+        this.registry.lootConditions.register(CheckHarvestLevel.SERIALIZER);
+        this.registry.lootConditions.register(CheckEnergy.SERIALIZER);
+        this.registry.lootConditions.register(CheckEnchantability.SERIALIZER);
+        this.registry.lootConditions.register(CheckBiomeTag.SERIALIZER);
+        this.registry.lootConditions.register(CheckDimensionId.SERIALIZER);
         
         // Item Predicates
         ItemPredicates.register(new ResourceLocation("bookshelf", "modid"), ItemPredicateModid::fromJson);
@@ -161,9 +140,6 @@ public final class Bookshelf implements ModInitializer {
         // Recipe Serializers
         this.registry.recipeSerializers.register(ShapedRecipeDamaging.SERIALIZER, "crafting_shaped_with_damage");
         this.registry.recipeSerializers.register(ShapelessRecipeDamage.SERIALIZER, "crafting_shapeless_with_damage");
-        this.registry.recipeSerializers.register(SmithingRecipeFont.SERIALIZER, "smithing_font");
-        this.registry.recipeSerializers.register(SmithingRecipeRepairCost.SERIALIZER, "smithing_repair_cost");
-        this.registry.recipeSerializers.register(SmithingRecipeEnchantment.SERIALIZER, "smithing_enchant");
         
         // Ingredients
         this.registry.ingredients.register("potion", IngredientPotion.SERIALIZER);
@@ -190,7 +166,6 @@ public final class Bookshelf implements ModInitializer {
         this.registry.ingredients.register("enchant_bow", IngredientEnchantmentType.create(EnchantmentCategory.BOW));
         this.registry.ingredients.register("enchant_wearable", IngredientEnchantmentType.create(EnchantmentCategory.WEARABLE));
         this.registry.ingredients.register("enchant_crossbow", IngredientEnchantmentType.create(EnchantmentCategory.CROSSBOW));
-        this.registry.ingredients.register("enchant_vanishable", IngredientEnchantmentType.create(EnchantmentCategory.VANISHABLE));
         
         // Block Ingredients
         BlockIngredient.register(BlockIngredientAny.SERIALIZER, BlockIngredientAny.ID);
@@ -204,8 +179,6 @@ public final class Bookshelf implements ModInitializer {
     @Override
     public void onInitialize () {
         
-        ServerUtils.init();
-        PlayerUtils.init();
         this.registry.initialize();
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(LootModifierManager.INSTANCE);
         SupporterHandler.init();
