@@ -11,13 +11,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.client.gui.widget.ExtendedButton;
+import net.minecraftforge.fml.client.config.GuiButtonExt;
 
 /**
  * A standard button that renders an ItemStack inside of it.
  */
 @OnlyIn(Dist.CLIENT)
-public class ButtonItemStack extends ExtendedButton {
+public class ButtonItemStack extends GuiButtonExt {
     
     /**
      * The item stack to render onto the button. If empty no

@@ -21,7 +21,7 @@ import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraft.util.text.event.ClickEvent;
 import net.minecraft.util.text.event.HoverEvent;
 import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.NBTIngredient;
+import net.minecraftforge.common.crafting.IngredientNBT;
 import net.minecraftforge.common.crafting.VanillaIngredientSerializer;
 
 public class CommandHand {
@@ -69,7 +69,7 @@ public class CommandHand {
         private static String getAsJson (ItemStack stack) {
             
             final JsonObject json = new JsonObject();
-            json.addProperty("type", CraftingHelper.getID(stack.hasTag() ? NBTIngredient.Serializer.INSTANCE : VanillaIngredientSerializer.INSTANCE).toString());
+            json.addProperty("type", CraftingHelper.getID(stack.hasTag() ? IngredientNBT.Serializer.INSTANCE : VanillaIngredientSerializer.INSTANCE).toString());
             json.addProperty("item", stack.getItem().getRegistryName().toString());
             json.addProperty("count", stack.getCount());
             
