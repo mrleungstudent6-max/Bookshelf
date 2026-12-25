@@ -24,10 +24,9 @@ import net.darkhax.bookshelf.common.impl.registry.adapter.PotPatternAdapter;
 import net.darkhax.bookshelf.common.impl.registry.adapter.RecipeTypeAdapter;
 import net.darkhax.bookshelf.common.impl.registry.adapter.SoundEventAdapter;
 import net.darkhax.bookshelf.common.impl.registry.adapter.VillagerTradeAdapter;
-import net.darkhax.bookshelf.common.mixin.access.client.AccessorItemBlockRenderTypes;
 import net.darkhax.bookshelf.forge.impl.data.ForgeIngredient;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.Registry;
@@ -67,9 +66,13 @@ public final class ForgeRegistryHelper {
     private final IEventBus modBus;
 
     public ForgeRegistryHelper(ContentProvider content) {
+        this(content, getModBus(content.namespace()));
+    }
+
+    public ForgeRegistryHelper(ContentProvider content, IEventBus modBus) {
         this.content = content;
         this.context = new RegistrationContext(content.namespace());
-        this.modBus = getModBus(content.namespace());
+        this.modBus = modBus;
         if (this.content.canLoad()) {
             this.content.defineLoadConditions(new GenericRegistryAdapter<>(this.context, (id, val) -> LoadConditions.register(id, val.get())));
             this.modBus.addListener(this::registerContent);
@@ -78,6 +81,7 @@ public final class ForgeRegistryHelper {
             this.content.definePackets(new PacketAdapter(this.context, Services.NETWORK::register));
             if (Services.PLATFORM.isPhysicalClient()) {
                 this.modBus.addListener(this::bindMenuScreens);
+                this.modBus.addListener(this::bindBlockRenderTypes);
                 this.modBus.addListener(this::registerRenderers);
             }
         }
@@ -89,10 +93,6 @@ public final class ForgeRegistryHelper {
     private void registerContent(RegisterEvent event) {
         event.register(Registries.BLOCK, helper -> {
             this.content.defineBlocks(new BlockRegistryAdapter(this.context, Registries.BLOCK, adapt(helper)));
-            if (Services.PLATFORM.isPhysicalClient()) {
-                final Map<Block, RenderType> blockRenderTypes = AccessorItemBlockRenderTypes.bookshelf$getBlockTypes();
-                this.content.defineBlockRenderTypes(new BlockRenderTypeAdapter(blockRenderTypes::put));
-            }
         });
         event.register(Registries.ITEM, helper -> {
             this.context.getPlaceableBlocks().forEach((blockRef, builder) -> helper.register(blockRef.key().location(), builder.apply(blockRef.value().get())));
@@ -152,6 +152,11 @@ public final class ForgeRegistryHelper {
             final MenuScreenAdapter adapter = new MenuScreenAdapter((type, factory) -> MenuScreens.register(type, (MenuScreens.ScreenConstructor) factory::create));
             this.content.defineMenuScreens(adapter);
         });
+    }
+
+    private void bindBlockRenderTypes(FMLClientSetupEvent event) {
+        // Forge copies the vanilla map when the class is loaded, so later changes to that map have no effect.
+        event.enqueueWork(() -> this.content.defineBlockRenderTypes(new BlockRenderTypeAdapter(ItemBlockRenderTypes::setRenderLayer)));
     }
 
     private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

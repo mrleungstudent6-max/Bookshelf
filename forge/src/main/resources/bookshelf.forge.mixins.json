@@ -4,7 +4,8 @@
   "package": "net.darkhax.bookshelf.forge.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "patch.loot.MixinLootPool"
+    "patch.loot.MixinLootPool",
+    "patch.registries.MixinBuiltInRegistries"
   ],
   "client": [],
   "server": [],

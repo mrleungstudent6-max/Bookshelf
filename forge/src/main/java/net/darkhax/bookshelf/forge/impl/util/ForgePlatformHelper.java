@@ -3,7 +3,9 @@ package net.darkhax.bookshelf.forge.impl.util;
 import net.darkhax.bookshelf.common.api.ModEntry;
 import net.darkhax.bookshelf.common.api.PhysicalSide;
 import net.darkhax.bookshelf.common.api.function.CachedSupplier;
+import net.darkhax.bookshelf.common.api.registry.ContentProvider;
 import net.darkhax.bookshelf.common.api.util.IPlatformHelper;
+import net.darkhax.bookshelf.forge.impl.legacy.LegacyContent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLLoader;
@@ -11,6 +13,7 @@ import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -62,5 +65,15 @@ public class ForgePlatformHelper implements IPlatformHelper {
     @Override
     public String getName() {
         return "Forge";
+    }
+
+    @Override
+    public boolean supportsLegacyContent() {
+        return true;
+    }
+
+    @Override
+    public List<ContentProvider> getLegacyContent() {
+        return LegacyContent.ADAPTERS.get();
     }
 }

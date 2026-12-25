@@ -18,11 +18,12 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.ServiceLoader;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class Services {
 
     public static final IPlatformHelper PLATFORM = load(IPlatformHelper.class);
-    public static final CachedSupplier<List<ContentProvider>> CONTENT = CachedSupplier.cache(() -> loadMany(ContentProvider.class));
+    public static final CachedSupplier<List<ContentProvider>> CONTENT = CachedSupplier.cache(() -> Stream.concat(loadMany(ContentProvider.class).stream(), PLATFORM.getLegacyContent().stream()).toList());
     public static final IGameplayHelper GAMEPLAY = load(IGameplayHelper.class);
     public static final INetworkHandler NETWORK = load(INetworkHandler.class);
 

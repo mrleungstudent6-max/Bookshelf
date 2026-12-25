@@ -54,3 +54,5 @@ dependencies {
 [![](https://assets.blamejared.com/nodecraft/darkhax.jpg)](https://nodecraft.com/r/darkhax)    
 Bookshelf is sponsored by Nodecraft. Use code **[DARKHAX](https://nodecraft.com/r/darkhax)** for 30% of your first month of service!
 <!-- sponsor-end -->
+## Forge
+The official Forge builds of Bookshelf stopped at 21.1.60, before the old `IContentProvider` system was replaced by `ContentProvider`. Published Forge mods for this version still use the old system, so the Forge version on this branch supports both. The other loaders only support the new system. Set the `BUILD_NUMBER` environment variable when building, because many Forge mods need Bookshelf 21.1.10 or newer. The published jar uses `BUILD_NUMBER=100`.

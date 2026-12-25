@@ -2,9 +2,11 @@ package net.darkhax.bookshelf.common.api.util;
 
 import net.darkhax.bookshelf.common.api.ModEntry;
 import net.darkhax.bookshelf.common.api.PhysicalSide;
+import net.darkhax.bookshelf.common.api.registry.ContentProvider;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -111,4 +113,23 @@ public interface IPlatformHelper {
      * @return The name of the platform.
      */
     String getName();
+
+    /**
+     * Checks if the platform can load content from mods that still use the removed IContentProvider system. When this is
+     * not supported the game will be stopped if such a mod is found.
+     *
+     * @return Is legacy content supported?
+     */
+    default boolean supportsLegacyContent() {
+        return false;
+    }
+
+    /**
+     * Gets content providers that have been adapted from the removed IContentProvider system.
+     *
+     * @return The adapted content providers.
+     */
+    default List<ContentProvider> getLegacyContent() {
+        return List.of();
+    }
 }

@@ -24,7 +24,9 @@ public class BookshelfMod {
         if (Services.PLATFORM == null) {
             throw new IllegalStateException("Bookshelf services are not available.");
         }
-        this.detectInvalidContentProviders();
+        if (!Services.PLATFORM.supportsLegacyContent()) {
+            this.detectInvalidContentProviders();
+        }
     }
 
     @Deprecated
