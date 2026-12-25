@@ -13,6 +13,9 @@ import net.darkhax.bookshelf.item.IColorfulItem;
 import net.darkhax.bookshelf.lib.Constants;
 import net.darkhax.bookshelf.lib.LootBuilder;
 import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.color.BlockColors;
+import net.minecraft.client.renderer.color.ItemColors;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Entity;
@@ -20,14 +23,12 @@ import net.minecraft.item.Item;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.world.storage.loot.LootPool;
-import net.minecraftforge.client.event.ColorHandlerEvent;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.EntityEntry;
-import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -80,7 +81,7 @@ public class AutoRegistry implements IAutoRegistry {
 
         for (final EntityEntryBuilder<? extends Entity> entry : this.helper.getEntities()) {
 
-            event.getRegistry().register(entry.build());
+            entry.register(this.helper.getModid());
         }
     }
 
@@ -140,33 +141,31 @@ public class AutoRegistry implements IAutoRegistry {
         }
     }
 
-    @SubscribeEvent
+    /**
+     * Forge does not have an event for this in this version, so this is called when the client
+     * has been initialized.
+     */
     @SideOnly(Side.CLIENT)
-    public void registerBlockColor (ColorHandlerEvent.Block event) {
+    private void registerColors () {
 
-        for (final Block block : this.helper.getColoredBlocks()) {
-
-            event.getBlockColors().registerBlockColorHandler(((IColorfulBlock) block).getColorHandler(), block);
-        }
-    }
-
-    @SubscribeEvent
-    @SideOnly(Side.CLIENT)
-    public void registerItemColor (ColorHandlerEvent.Item event) {
+        final BlockColors blockColors = Minecraft.getMinecraft().getBlockColors();
+        final ItemColors itemColors = Minecraft.getMinecraft().getItemColors();
 
         for (final Block block : this.helper.getColoredBlocks()) {
 
             final IColorfulBlock colorfulBlock = (IColorfulBlock) block;
 
+            blockColors.registerBlockColorHandler(colorfulBlock.getColorHandler(), block);
+
             if (colorfulBlock.getItemColorHandler() != null) {
 
-                event.getItemColors().registerItemColorHandler(colorfulBlock.getItemColorHandler(), Item.getItemFromBlock(block));
+                itemColors.registerItemColorHandler(colorfulBlock.getItemColorHandler(), Item.getItemFromBlock(block));
             }
         }
 
         for (final Item item : this.helper.getColoredItems()) {
 
-            event.getItemColors().registerItemColorHandler(((IColorfulItem) item).getColorHandler(), item);
+            itemColors.registerItemColorHandler(((IColorfulItem) item).getColorHandler(), item);
         }
     }
 
@@ -189,6 +188,8 @@ public class AutoRegistry implements IAutoRegistry {
     @Override
     @SideOnly(Side.CLIENT)
     public void clientInit () {
+
+        this.registerColors();
 
         for (final ITileEntityBlock provider : this.helper.getTileProviders()) {
 
