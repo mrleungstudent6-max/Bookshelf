@@ -42,7 +42,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -335,11 +335,11 @@ public final class RenderUtils {
         renderLinesWrapped(matrix, fontRenderer, x, y, spacing, defaultColor, fontRenderer.split(text, textWidth));
     }
     
-    public static void renderLinesWrapped (PoseStack matrix, Font fontRenderer, int x, int y, int spacing, int defaultColor, List<FormattedCharSequence> lines) {
+    public static void renderLinesWrapped (PoseStack matrix, Font fontRenderer, int x, int y, int spacing, int defaultColor, List<FormattedText> lines) {
         
         for (int lineNum = 0; lineNum < lines.size(); lineNum++) {
             
-            final FormattedCharSequence lineFragment = lines.get(lineNum);
+            final FormattedText lineFragment = lines.get(lineNum);
             fontRenderer.draw(matrix, lineFragment, x, y + lineNum * spacing, defaultColor);
         }
     }
@@ -356,12 +356,12 @@ public final class RenderUtils {
         return renderLinesReversed(matrix, fontRenderer, x, y, spacing, defaultColor, fontRenderer.split(text, textWidth));
     }
     
-    public static int renderLinesReversed (PoseStack matrix, Font fontRenderer, int x, int y, int spacing, int defaultColor, List<FormattedCharSequence> lines) {
+    public static int renderLinesReversed (PoseStack matrix, Font fontRenderer, int x, int y, int spacing, int defaultColor, List<FormattedText> lines) {
         
         final int lineCount = lines.size();
         for (int lineNum = lineCount - 1; lineNum >= 0; lineNum--) {
             
-            final FormattedCharSequence lineFragment = lines.get(lineCount - 1 - lineNum);
+            final FormattedText lineFragment = lines.get(lineCount - 1 - lineNum);
             fontRenderer.draw(matrix, lineFragment, x, y - (lineNum + 1) * (spacing + 1), defaultColor);
         }
         

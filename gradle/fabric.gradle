@@ -25,6 +25,14 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${getRequiredString('fabric_loader_version')}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${getRequiredString('fabric_version')}"
+    
+    // Networking API is not a part of Fabric API for this version of Minecraft, so the modules
+    // that are needed for it are included in the mod.
+    ['fabric-networking-api-v1:1.0.5+3cc0f0907d', 'fabric-api-base:0.4.0+3cc0f0907d'].each {
+        
+        include(modImplementation("net.fabricmc.fabric-api:${it}") { transitive = false })
+    }
+    
     compileOnly group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
 }
 

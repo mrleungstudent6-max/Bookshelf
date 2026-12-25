@@ -2,7 +2,6 @@ package net.darkhax.bookshelf.util;
 
 import javax.annotation.Nullable;
 
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.MinecraftServer;
 
 /**
@@ -27,11 +26,10 @@ public final class ServerUtils {
     }
     
     /**
-     * Starts tracking the server. This is called by Bookshelf.
+     * Changes the server that is running. This is called by Bookshelf.
      */
-    public static void init () {
+    public static void setCurrentServer (@Nullable MinecraftServer server) {
         
-        ServerLifecycleEvents.SERVER_STARTING.register(server -> currentServer = server);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> currentServer = null);
+        currentServer = server;
     }
 }

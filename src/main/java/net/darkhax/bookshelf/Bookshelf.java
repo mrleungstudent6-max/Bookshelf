@@ -62,8 +62,6 @@ import net.darkhax.bookshelf.loot.modifier.ModifierRecipe;
 import net.darkhax.bookshelf.loot.modifier.ModifierSilkTouch;
 import net.darkhax.bookshelf.registry.RegistryHelper;
 import net.darkhax.bookshelf.supporters.SupporterHandler;
-import net.darkhax.bookshelf.util.PlayerUtils;
-import net.darkhax.bookshelf.util.ServerUtils;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
@@ -204,8 +202,6 @@ public final class Bookshelf implements ModInitializer {
     @Override
     public void onInitialize () {
         
-        ServerUtils.init();
-        PlayerUtils.init();
         this.registry.initialize();
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(LootModifierManager.INSTANCE);
         SupporterHandler.init();

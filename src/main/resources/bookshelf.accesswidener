@@ -54,3 +54,6 @@ accessible method net/minecraft/data/recipes/RecipeProvider saveRecipe (Lnet/min
 accessible method net/minecraft/network/chat/Style <init> (Lnet/minecraft/network/chat/TextColor;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Lnet/minecraft/network/chat/ClickEvent;Lnet/minecraft/network/chat/HoverEvent;Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;)V
 accessible field net/minecraft/world/effect/MobEffect category Lnet/minecraft/world/effect/MobEffectCategory;
 accessible field net/minecraft/world/item/SpawnEggItem BY_ID Ljava/util/Map;
+
+# Registry names
+accessible field net/minecraft/core/Registry key Lnet/minecraft/resources/ResourceKey;

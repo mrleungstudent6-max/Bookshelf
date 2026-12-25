@@ -13,7 +13,6 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * A loot condition for checking if it is inside a structure.
@@ -43,11 +42,11 @@ public class CheckStructure implements LootItemCondition {
     @Override
     public boolean test (LootContext ctx) {
         
-        final Vec3 pos = ctx.getParamOrNull(LootContextParams.ORIGIN);
+        final BlockPos pos = ctx.getParamOrNull(LootContextParams.BLOCK_POS);
         
         if (pos != null && this.loadStructure()) {
             
-            return WorldUtils.isInStructure(ctx.getLevel(), new BlockPos(pos), this.structure);
+            return WorldUtils.isInStructure(ctx.getLevel(), pos, this.structure);
         }
         
         return false;
