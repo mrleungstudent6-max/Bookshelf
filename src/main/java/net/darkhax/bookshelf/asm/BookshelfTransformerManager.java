@@ -15,7 +15,7 @@ public class BookshelfTransformerManager implements IClassTransformer {
     @Override
     public byte[] transform (String name, String transformedName, byte[] classBytes) {
 
-        if ("net.minecraft.enchantment.EnchantmentHelper".equals(name)) {
+        if ("net.minecraft.enchantment.EnchantmentHelper".equals(transformedName)) {
             return TransformerEnchantmentHelper.transform(name, transformedName, classBytes);
         }
 
