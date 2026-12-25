@@ -2,7 +2,7 @@ Bookshelf
 =========
 Bookshelf is a core mod that expands upon Forge and Minecraft by adding new utilities, hooks and events which are publicly available to every mod authors. 
 
-This branch is the Forge version for Minecraft 1.7.2. It is based on the 1.7.10 version (1.0.4).
+This branch is the Forge version for Minecraft 1.7.2. It is based on the 1.7.10 version (1.0.4). The anvil event of this version of Forge can not set how many items are used, so bookshelf anvil recipes use the whole stack in the second slot. This version of Forge needs Java 7.
 
 Compilation
 ===========
