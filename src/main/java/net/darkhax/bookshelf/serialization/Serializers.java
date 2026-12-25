@@ -14,10 +14,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.StatType;
-import net.minecraft.tags.Tag.Named;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.decoration.Motive;
 import net.minecraft.world.entity.npc.VillagerProfession;
@@ -58,10 +57,10 @@ public class Serializers {
     public static final ISerializer<DisplayableBlockState> DISPLAY_STATE = DisplayableBlockState.SERIALIZER;
     public static final ISerializer<BlockIngredient> BLOCK_INGREDIENT = BlockIngredientSerializer.SERIALIZER;
     
-    public static final ISerializer<Named<Block>> BLOCK_TAG = new SerializerINamedTag<>(id -> (Named<Block>) TagRegistry.block(id));
-    public static final ISerializer<Named<Item>> ITEM_TAG = new SerializerINamedTag<>(id -> (Named<Item>) TagRegistry.item(id));
-    public static final ISerializer<Named<EntityType<?>>> ENTITY_TAG = new SerializerINamedTag<>(id -> (Named<EntityType<?>>) TagRegistry.entityType(id));
-    public static final ISerializer<Named<Fluid>> FLUID_TAG = new SerializerINamedTag<>(id -> (Named<Fluid>) TagRegistry.fluid(id));
+    public static final ISerializer<Tag<Block>> BLOCK_TAG = new SerializerINamedTag<>(id -> TagRegistry.block(id));
+    public static final ISerializer<Tag<Item>> ITEM_TAG = new SerializerINamedTag<>(id -> TagRegistry.item(id));
+    public static final ISerializer<Tag<EntityType<?>>> ENTITY_TAG = new SerializerINamedTag<>(id -> TagRegistry.entityType(id));
+    public static final ISerializer<Tag<Fluid>> FLUID_TAG = new SerializerINamedTag<>(id -> TagRegistry.fluid(id));
     
     public static final ISerializer<Block> BLOCK = new SerializerGameRegistry<>(Registry.BLOCK);
     public static final ISerializer<Fluid> FLUID = new SerializerGameRegistry<>(Registry.FLUID);
@@ -76,7 +75,6 @@ public class Serializers {
     public static final ISerializer<MenuType<?>> CONTAINER = new SerializerGameRegistry<>(Registry.MENU);
     public static final ISerializer<Motive> PAINTING = new SerializerGameRegistry<>(Registry.MOTIVE);
     public static final ISerializer<RecipeSerializer<?>> RECIPE_SERIALIZER = new SerializerGameRegistry<>(Registry.RECIPE_SERIALIZER);
-    public static final ISerializer<Attribute> ATTRIBUTE = new SerializerGameRegistry<>(Registry.ATTRIBUTE);
     public static final ISerializer<StatType<?>> STAT = new SerializerGameRegistry<>(Registry.STAT_TYPE);
     public static final ISerializer<VillagerProfession> PROFESSION = new SerializerGameRegistry<>(Registry.VILLAGER_PROFESSION);
     public static final ISerializer<PoiType> POINT_OF_INTEREST = new SerializerGameRegistry<>(Registry.POINT_OF_INTEREST_TYPE);

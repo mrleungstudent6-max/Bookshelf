@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.entity.BannerPattern;
 public interface AccessorBannerPattern {
     
     @Invoker("<init>")
-    static BannerPattern bookshelf$create (String enumName, int ordinal, String fileName, String hashName, boolean hasPatternItem) {
+    static BannerPattern bookshelf$create (String enumName, int ordinal, String fileName, String hashName) {
         
         throw new AssertionError();
     }

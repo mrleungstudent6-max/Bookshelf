@@ -25,7 +25,6 @@ import net.darkhax.bookshelf.lib.function.LazyWeakReference;
 import net.darkhax.bookshelf.lib.function.NonNullSupplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.DefaultPlayerSkin;
@@ -44,11 +43,11 @@ public final class PlayerUtils {
     private static final Map<GameProfile, FakePlayer> FAKE_PLAYERS = new HashMap<>();
     
     /**
-     * Starts removing fake players when their world is unloaded. This is called by Bookshelf.
+     * Removes all the fake players. This is called by Bookshelf when the server has stopped.
      */
-    public static void init () {
+    public static void clearFakePlayers () {
         
-        ServerWorldEvents.UNLOAD.register( (server, world) -> FAKE_PLAYERS.values().removeIf(player -> player.level == world));
+        FAKE_PLAYERS.clear();
     }
     
     /**

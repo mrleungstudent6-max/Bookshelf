@@ -51,7 +51,7 @@ public class RegistryHelper {
         this.recipeTypes = new RecipeTypeRegistry(modid, logger);
         this.ingredients = new IngredientRegistry(modid, logger);
         this.registries = new CustomRegistryHelper(modid, logger);
-        this.lootConditions = new LootConditionRegistry(modid, logger);
+        this.lootConditions = new LootConditionRegistry(logger);
         
         this.blocks = new GameRegistryHelper<>(logger, modid, "Block", Registry.BLOCK);
         this.items = new GameRegistryHelper<>(logger, modid, "Item", Registry.ITEM);

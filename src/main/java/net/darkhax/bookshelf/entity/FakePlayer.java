@@ -1,7 +1,6 @@
 package net.darkhax.bookshelf.entity;
 
 import java.util.Set;
-import java.util.UUID;
 
 import javax.annotation.Nullable;
 
@@ -12,6 +11,7 @@ import io.netty.util.concurrent.GenericFutureListener;
 import net.darkhax.bookshelf.util.ServerUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
@@ -31,7 +31,6 @@ import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
 import net.minecraft.network.protocol.game.ServerboundEntityTagQuery;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
-import net.minecraft.network.protocol.game.ServerboundJigsawGeneratePacket;
 import net.minecraft.network.protocol.game.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.game.ServerboundLockDifficultyPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
@@ -43,8 +42,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
-import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
-import net.minecraft.network.protocol.game.ServerboundRecipeBookSeenRecipePacket;
+import net.minecraft.network.protocol.game.ServerboundRecipeBookUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
 import net.minecraft.network.protocol.game.ServerboundResourcePackPacket;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
@@ -90,7 +88,7 @@ public class FakePlayer extends ServerPlayer {
     }
     
     @Override
-    public BlockPos blockPosition () {
+    public BlockPos getCommandSenderBlockPosition () {
         
         return BlockPos.ZERO;
     }
@@ -101,7 +99,12 @@ public class FakePlayer extends ServerPlayer {
     }
     
     @Override
-    public void sendMessage (Component component, UUID sender) {
+    public void sendMessage (Component component) {
+        
+    }
+    
+    @Override
+    public void sendMessage (Component component, ChatType type) {
         
     }
     
@@ -187,12 +190,7 @@ public class FakePlayer extends ServerPlayer {
         }
         
         @Override
-        public void handleRecipeBookSeenRecipePacket (ServerboundRecipeBookSeenRecipePacket serverboundRecipeBookSeenRecipePacket) {
-            
-        }
-        
-        @Override
-        public void handleRecipeBookChangeSettingsPacket (ServerboundRecipeBookChangeSettingsPacket serverboundRecipeBookChangeSettingsPacket) {
+        public void handleRecipeBookUpdatePacket (ServerboundRecipeBookUpdatePacket serverboundRecipeBookUpdatePacket) {
             
         }
         
@@ -238,11 +236,6 @@ public class FakePlayer extends ServerPlayer {
         
         @Override
         public void handleSetJigsawBlock (ServerboundSetJigsawBlockPacket serverboundSetJigsawBlockPacket) {
-            
-        }
-        
-        @Override
-        public void handleJigsawGenerate (ServerboundJigsawGeneratePacket serverboundJigsawGeneratePacket) {
             
         }
         

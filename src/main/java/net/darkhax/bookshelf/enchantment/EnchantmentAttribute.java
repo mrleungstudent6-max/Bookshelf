@@ -15,7 +15,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeMap;
+import net.minecraft.world.entity.ai.attributes.BaseAttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 
@@ -41,7 +41,7 @@ public class EnchantmentAttribute extends EnchantmentTicking {
     
     protected void removeModifiers (LivingEntity living, int level) {
         
-        final AttributeMap attributeMap = living.getAttributes();
+        final BaseAttributeMap attributeMap = living.getAttributes();
         
         for (final Entry<Attribute, AttributeModifier> entry : this.getModifiers(level).entrySet()) {
             
@@ -56,7 +56,7 @@ public class EnchantmentAttribute extends EnchantmentTicking {
     
     protected void applyModifiers (LivingEntity living, int level) {
         
-        final AttributeMap attributeMap = living.getAttributes();
+        final BaseAttributeMap attributeMap = living.getAttributes();
         
         for (final Entry<Attribute, AttributeModifier> entry : this.getModifiers(level).entrySet()) {
             
@@ -66,7 +66,7 @@ public class EnchantmentAttribute extends EnchantmentTicking {
                 
                 final AttributeModifier effectModifier = entry.getValue();
                 modifiable.removeModifier(effectModifier);
-                modifiable.addPermanentModifier(effectModifier);
+                modifiable.addModifier(effectModifier);
             }
         }
     }

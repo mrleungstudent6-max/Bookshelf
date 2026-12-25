@@ -6,12 +6,12 @@ import com.google.gson.JsonSerializationContext;
 
 import net.darkhax.bookshelf.Bookshelf;
 import net.darkhax.bookshelf.util.LootUtils;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
 /**
  * This loot condition checks the rarity of the item used.
@@ -31,12 +31,6 @@ public class CheckRarity implements LootItemCondition {
     }
     
     @Override
-    public LootItemConditionType getType () {
-        
-        return Bookshelf.instance.conditionCheckRarity;
-    }
-    
-    @Override
     public boolean test (LootContext ctx) {
         
         final ItemStack stack = LootUtils.getItemContext(ctx);
@@ -50,7 +44,12 @@ public class CheckRarity implements LootItemCondition {
         return false;
     }
     
-    static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<CheckRarity> {
+    static class Serializer extends LootItemCondition.Serializer<CheckRarity> {
+        
+        private Serializer() {
+            
+            super(new ResourceLocation(Bookshelf.MOD_ID, "check_rarity"), CheckRarity.class);
+        }
         
         @Override
         public void serialize (JsonObject json, CheckRarity value, JsonSerializationContext context) {

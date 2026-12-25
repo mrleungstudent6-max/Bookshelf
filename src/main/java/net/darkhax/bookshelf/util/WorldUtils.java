@@ -132,7 +132,7 @@ public final class WorldUtils {
      */
     public static int getWaterDepth (Level world, BlockPos startingPos, boolean toAir) {
         
-        final BlockPos.MutableBlockPos depthPos = startingPos.mutable();
+        final BlockPos.MutableBlockPos depthPos = new BlockPos.MutableBlockPos(startingPos);
         
         int depth = 0;
         
@@ -168,6 +168,6 @@ public final class WorldUtils {
      */
     public static boolean isInStructure (ServerLevel world, BlockPos pos, StructureFeature<?> structure) {
         
-        return world.structureFeatureManager().getStructureAt(pos, true, structure).isValid();
+        return structure.isInsideFeature(world, pos);
     }
 }

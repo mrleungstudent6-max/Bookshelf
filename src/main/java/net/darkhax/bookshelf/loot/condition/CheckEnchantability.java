@@ -6,11 +6,11 @@ import com.google.gson.JsonSerializationContext;
 
 import net.darkhax.bookshelf.Bookshelf;
 import net.darkhax.bookshelf.util.LootUtils;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.advancements.critereon.MinMaxBounds.Ints;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
 /**
  * This loot condition checks the enchantability of the item used.
@@ -42,13 +42,12 @@ public class CheckEnchantability implements LootItemCondition {
         return false;
     }
     
-    @Override
-    public LootItemConditionType getType () {
+    static class Serializer extends LootItemCondition.Serializer<CheckEnchantability> {
         
-        return Bookshelf.instance.conditionCheckEnchantability;
-    }
-    
-    static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<CheckEnchantability> {
+        private Serializer() {
+            
+            super(new ResourceLocation(Bookshelf.MOD_ID, "check_enchantability"), CheckEnchantability.class);
+        }
         
         @Override
         public void serialize (JsonObject json, CheckEnchantability value, JsonSerializationContext context) {

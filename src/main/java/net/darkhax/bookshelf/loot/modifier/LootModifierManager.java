@@ -27,7 +27,7 @@ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.loot.Deserializers;
+import net.minecraft.world.level.storage.loot.LootTables;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
@@ -45,14 +45,14 @@ public class LootModifierManager extends SimpleJsonResourceReloadListener implem
     
     private static final ResourceLocation ID = new ResourceLocation("bookshelf", "loot_modifiers");
     private static final String FOLDER = "loot_modifiers";
-    private static final Gson GSON = Deserializers.createConditionSerializer().create();
+    private static final Gson GSON = LootTables.GSON;
     private static final String[] LIST_NAMESPACES = { "forge", "bookshelf" };
     
     private Map<ResourceLocation, LootModifier> modifiers = ImmutableMap.of();
     
     private LootModifierManager() {
         
-        super(Deserializers.createConditionSerializer().create(), FOLDER);
+        super(LootTables.GSON, FOLDER);
     }
     
     @Override
@@ -85,7 +85,7 @@ public class LootModifierManager extends SimpleJsonResourceReloadListener implem
     }
     
     @Override
-    protected void apply (Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+    protected void apply (Map<ResourceLocation, JsonObject> files, ResourceManager manager, ProfilerFiller profiler) {
         
         final ImmutableMap.Builder<ResourceLocation, LootModifier> builder = ImmutableMap.builder();
         

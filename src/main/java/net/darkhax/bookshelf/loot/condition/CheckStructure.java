@@ -6,14 +6,13 @@ import com.google.gson.JsonSerializationContext;
 
 import net.darkhax.bookshelf.Bookshelf;
 import net.darkhax.bookshelf.util.WorldUtils;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * A loot condition for checking if it is inside a structure.
@@ -43,20 +42,14 @@ public class CheckStructure implements LootItemCondition {
     @Override
     public boolean test (LootContext ctx) {
         
-        final Vec3 pos = ctx.getParamOrNull(LootContextParams.ORIGIN);
+        final BlockPos pos = ctx.getParamOrNull(LootContextParams.BLOCK_POS);
         
         if (pos != null && this.loadStructure()) {
             
-            return WorldUtils.isInStructure(ctx.getLevel(), new BlockPos(pos), this.structure);
+            return WorldUtils.isInStructure(ctx.getLevel(), pos, this.structure);
         }
         
         return false;
-    }
-    
-    @Override
-    public LootItemConditionType getType () {
-        
-        return Bookshelf.instance.conditionCheckStructure;
     }
     
     private boolean loadStructure () {
@@ -75,7 +68,12 @@ public class CheckStructure implements LootItemCondition {
         return true;
     }
     
-    static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<CheckStructure> {
+    static class Serializer extends LootItemCondition.Serializer<CheckStructure> {
+        
+        private Serializer() {
+            
+            super(new ResourceLocation(Bookshelf.MOD_ID, "check_structure"), CheckStructure.class);
+        }
         
         @Override
         public void serialize (JsonObject json, CheckStructure value, JsonSerializationContext context) {

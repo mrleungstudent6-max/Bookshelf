@@ -15,14 +15,16 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.SetTag;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import java.util.stream.Stream;
 
 public final class RecipeUtils {
     
@@ -105,8 +107,20 @@ public final class RecipeUtils {
      * @return An ingredient for these tags.
      */
     @SafeVarargs
-    public static Ingredient ingredientFromTags (SetTag<Item>... tags) {
+    public static Ingredient ingredientFromTags (Tag<Item>... tags) {
         
         return Ingredient.of(Arrays.stream(tags).flatMap(t -> t.getValues().stream()).toArray(Item[]::new));
+    }
+    
+    /**
+     * Creates an ingredient using a stream of items. The vanilla method for this does not exist
+     * on dedicated servers.
+     *
+     * @param stacks The items to create an ingredient for.
+     * @return An ingredient for these items.
+     */
+    public static Ingredient ingredientFromStacks (Stream<ItemStack> stacks) {
+        
+        return Ingredient.fromValues(stacks.filter(stack -> !stack.isEmpty()).map(Ingredient.ItemValue::new));
     }
 }
