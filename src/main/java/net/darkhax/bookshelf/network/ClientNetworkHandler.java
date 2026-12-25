@@ -32,7 +32,10 @@ final class ClientNetworkHandler {
             if (!helper.isServerAccepted(serverVersion)) {
                 
                 Bookshelf.LOG.error("The server uses version {} of the network channel {}, but the client uses {}.", serverVersion, helper.getChannel(), helper.getProtocolVersion());
-                handler.connection.disconnect(new TextComponent(NetworkHelper.getMismatchMessage(helper.getChannel(), serverVersion, helper.getProtocolVersion())));
+                
+                // Disconnecting on the network thread can show a generic reason to the player.
+                final String reason = NetworkHelper.getMismatchMessage(helper.getChannel(), serverVersion, helper.getProtocolVersion());
+                client.execute( () -> handler.connection.disconnect(new TextComponent(reason)));
             }
             
             return CompletableFuture.completedFuture(PacketByteBufs.create().writeUtf(helper.getProtocolVersion()));
