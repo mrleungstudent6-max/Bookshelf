@@ -1,9 +1,10 @@
 package net.darkhax.bookshelf.common.impl;
 
+import net.darkhax.bookshelf.common.api.registry.IContentProvider;
 import net.darkhax.bookshelf.common.api.service.Services;
 
-import java.io.IOException;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class BookshelfMod {
 
@@ -24,26 +25,13 @@ public class BookshelfMod {
         if (Services.PLATFORM == null) {
             throw new IllegalStateException("Bookshelf services are not available.");
         }
-        if (!Services.PLATFORM.supportsLegacyContent()) {
-            this.detectInvalidContentProviders();
-        }
+        this.logLegacyContent();
     }
 
-    @Deprecated
-    private void detectInvalidContentProviders() {
-        try {
-            final List<String> oldProviders = Services.findServices("net.darkhax.bookshelf.common.api.registry.IContentProvider");
-            if (!oldProviders.isEmpty()) {
-                final String errorMsg = "An outdated implementation of IContentProvider has been found. The game is being stopped for your protection. Please check if an update is available! More information at https://gist.github.com/Darkhax/63356eed0a27848efe8574ce4c677bae";
-                Constants.LOG.error(errorMsg);
-                for (String provider : oldProviders) {
-                    Constants.LOG.error("- {}", provider);
-                }
-                throw new IllegalStateException(errorMsg + " " + String.join(", ", oldProviders));
-            }
-        }
-        catch (IOException e) {
-            Constants.LOG.error("Failed to read services.", e);
+    private void logLegacyContent() {
+        final List<IContentProvider> providers = Services.CONTENT_PROVIDERS.get();
+        if (!providers.isEmpty()) {
+            Constants.LOG.info("Loaded content from {} mods that use the old content system: {}", providers.size(), providers.stream().map(IContentProvider::contentNamespace).sorted().collect(Collectors.joining(", ")));
         }
     }
 

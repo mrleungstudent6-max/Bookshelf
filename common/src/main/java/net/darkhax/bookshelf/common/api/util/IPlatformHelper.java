@@ -1,8 +1,12 @@
 package net.darkhax.bookshelf.common.api.util;
 
+import net.darkhax.bookshelf.common.api.ModDependent;
 import net.darkhax.bookshelf.common.api.ModEntry;
 import net.darkhax.bookshelf.common.api.PhysicalSide;
 import net.darkhax.bookshelf.common.api.registry.ContentProvider;
+import net.darkhax.bookshelf.common.api.registry.register.MenuRegister;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -115,21 +119,23 @@ public interface IPlatformHelper {
     String getName();
 
     /**
-     * Checks if the platform can load content from mods that still use the removed IContentProvider system. When this is
-     * not supported the game will be stopped if such a mod is found.
+     * Gets the mods that depend on another mod.
      *
-     * @return Is legacy content supported?
+     * @param modId The ID of the mod that others depend on.
+     * @return The mods that depend on it. Each mod is only included once.
      */
-    default boolean supportsLegacyContent() {
-        return false;
+    default List<ModDependent> getDependents(String modId) {
+        return List.of();
     }
 
     /**
-     * Gets content providers that have been adapted from the removed IContentProvider system.
+     * Registers a menu for mods that use the old content system. New code should use
+     * {@link ContentProvider#defineMenuType(net.darkhax.bookshelf.common.impl.registry.adapter.MenuTypeAdapter)}.
      *
-     * @return The adapted content providers.
+     * @param id            The ID of the menu.
+     * @param clientFactory A factory that creates the menu on the client.
+     * @param <T>           The type of the menu.
      */
-    default List<ContentProvider> getLegacyContent() {
-        return List.of();
-    }
+    @Deprecated
+    <T extends AbstractContainerMenu> void unsafeRegisterMenu(ResourceLocation id, MenuRegister.ClientMenuFactory<T> clientFactory);
 }

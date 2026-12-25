@@ -4,6 +4,7 @@
   "package": "net.darkhax.bookshelf.neoforge.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "patch.registries.MixinBuiltInRegistries"
   ],
   "client": [
     "access.gui.screen.AccessorMenuScreens"

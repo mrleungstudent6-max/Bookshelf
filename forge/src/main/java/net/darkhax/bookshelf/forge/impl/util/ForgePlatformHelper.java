@@ -1,18 +1,28 @@
 package net.darkhax.bookshelf.forge.impl.util;
 
+import net.darkhax.bookshelf.common.api.ModDependent;
 import net.darkhax.bookshelf.common.api.ModEntry;
 import net.darkhax.bookshelf.common.api.PhysicalSide;
 import net.darkhax.bookshelf.common.api.function.CachedSupplier;
-import net.darkhax.bookshelf.common.api.registry.ContentProvider;
+import net.darkhax.bookshelf.common.api.registry.register.MenuRegister;
 import net.darkhax.bookshelf.common.api.util.IPlatformHelper;
-import net.darkhax.bookshelf.forge.impl.legacy.LegacyContent;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLLoader;
 import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.forgespi.language.IModInfo;
 import net.minecraftforge.gametest.ForgeGameTestHooks;
+import org.apache.maven.artifact.versioning.ArtifactVersion;
+import org.apache.maven.artifact.versioning.VersionRange;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -68,12 +78,21 @@ public class ForgePlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public boolean supportsLegacyContent() {
-        return true;
+    public List<ModDependent> getDependents(String modId) {
+        final ArtifactVersion version = ModList.get().getModContainerById(modId).orElseThrow().getModInfo().getVersion();
+        final List<ModDependent> dependents = new ArrayList<>();
+        for (IModInfo mod : ModList.get().getMods()) {
+            mod.getDependencies().stream().filter(dep -> dep.getModId().equals(modId)).findFirst().ifPresent(dep -> {
+                final VersionRange range = dep.getVersionRange();
+                final boolean anyVersion = !range.hasRestrictions() || range.equals(IModInfo.UNBOUNDED);
+                dependents.add(new ModDependent(new ModEntry(mod.getModId(), mod.getDisplayName(), mod.getDescription(), mod.getVersion().toString()), anyVersion ? "" : range.toString(), dep.isMandatory(), anyVersion || range.containsVersion(version)));
+            });
+        }
+        return dependents;
     }
 
     @Override
-    public List<ContentProvider> getLegacyContent() {
-        return LegacyContent.ADAPTERS.get();
+    public <T extends AbstractContainerMenu> void unsafeRegisterMenu(ResourceLocation id, MenuRegister.ClientMenuFactory<T> clientFactory) {
+        Registry.register(BuiltInRegistries.MENU, id, new MenuType<>(clientFactory::create, FeatureFlags.VANILLA_SET));
     }
 }

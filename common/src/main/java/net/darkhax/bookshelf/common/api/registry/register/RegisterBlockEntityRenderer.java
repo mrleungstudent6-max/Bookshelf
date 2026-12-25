@@ -1,6 +1,6 @@
 package net.darkhax.bookshelf.common.api.registry.register;
 
-import net.darkhax.bookshelf.forge.impl.legacy.LegacyContent;
+import net.darkhax.bookshelf.common.api.service.Services;
 import net.darkhax.bookshelf.common.mixin.access.block.AccessorBlockEntityRenderers;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -17,6 +17,6 @@ public record RegisterBlockEntityRenderer(BiConsumer<BlockEntityType, BlockEntit
 
     public static void bindBlockEntityRenderers() {
         final RegisterBlockEntityRenderer binder = new RegisterBlockEntityRenderer(AccessorBlockEntityRenderers::bookshelf$register);
-        LegacyContent.PROVIDERS.get().forEach(provider -> provider.bindBlockEntityRenderer(binder));
+        Services.CONTENT_PROVIDERS.get().forEach(provider -> provider.bindBlockEntityRenderer(binder));
     }
 }

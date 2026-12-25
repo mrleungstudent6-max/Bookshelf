@@ -1,4 +1,4 @@
-package net.darkhax.bookshelf.forge.impl.legacy;
+package net.darkhax.bookshelf.common.impl.legacy;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.serialization.MapCodec;
@@ -92,7 +92,7 @@ public record LegacyContentAdapter(IContentProvider provider) implements Content
 
     @Override
     public void defineMenuScreens(MenuScreenAdapter registry) {
-        this.provider.registerMenuScreens(new RegisterMenuScreen());
+        this.provider.registerMenuScreens(new RegisterMenuScreen((type, factory) -> registry.func().accept(type, (MenuScreenAdapter.ScreenFactory) factory::create)));
     }
 
     @Override

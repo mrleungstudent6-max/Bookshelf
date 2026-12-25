@@ -1,7 +1,6 @@
-package net.darkhax.bookshelf.forge.impl.legacy;
+package net.darkhax.bookshelf.common.impl.legacy;
 
 import com.mojang.brigadier.arguments.ArgumentType;
-import net.darkhax.bookshelf.common.api.function.CachedSupplier;
 import net.darkhax.bookshelf.common.api.registry.ContentProvider;
 import net.darkhax.bookshelf.common.api.registry.IContentProvider;
 import net.darkhax.bookshelf.common.api.registry.RegistrationContext;
@@ -16,9 +15,9 @@ import net.darkhax.bookshelf.common.api.registry.register.RegisterPotPatterns;
 import net.darkhax.bookshelf.common.api.registry.register.RegisterRecipeType;
 import net.darkhax.bookshelf.common.api.service.Services;
 import net.darkhax.bookshelf.common.impl.recipe.RecipeTypeImpl;
+import net.darkhax.bookshelf.common.mixin.access.commands.AccessorArgumentTypeInfos;
 import net.darkhax.bookshelf.common.mixin.access.particles.AccessSimpleParticleType;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -34,20 +33,16 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
 /**
  * Loads content from mods that were built for the content provider system that Bookshelf used before it was replaced by
- * {@link ContentProvider}. The official Forge builds of Bookshelf never received the new system, so every published
- * Forge mod for this version still uses the old one.
+ * {@link ContentProvider}. The official Forge builds of Bookshelf never received the new system, and older versions of
+ * Fabric and NeoForge mods also use the old one.
  */
 public final class LegacyContent {
-
-    public static final CachedSupplier<List<IContentProvider>> PROVIDERS = CachedSupplier.cache(() -> Services.loadMany(IContentProvider.class));
-    public static final CachedSupplier<List<ContentProvider>> ADAPTERS = CachedSupplier.cache(() -> PROVIDERS.get().stream().<ContentProvider>map(LegacyContentAdapter::new).toList());
 
     /**
      * Registers all legacy content that belongs to a built-in registry. The old system registered content while the
@@ -82,7 +77,15 @@ public final class LegacyContent {
     }
 
     private static void forEach(Consumer<IContentProvider> action) {
-        PROVIDERS.get().forEach(action);
+        for (IContentProvider provider : Services.CONTENT_PROVIDERS.get()) {
+            try {
+                action.accept(provider);
+            }
+            catch (Throwable e) {
+                // Registry errors rarely mention the mod that caused them.
+                throw new IllegalStateException("Failed to register content for '" + provider.contentNamespace() + "' using " + provider.getClass().getName() + ".", e);
+            }
+        }
     }
 
     private static <T> Register<T> register(IContentProvider provider, Registry<T> registry) {
@@ -122,7 +125,7 @@ public final class LegacyContent {
         @SuppressWarnings({"rawtypes", "unchecked"})
         public <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> void accept(String id, Class argumentClass, ArgumentTypeInfo<A, T> info) {
             Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, ResourceLocation.fromNamespaceAndPath(this.owner, id), info);
-            ArgumentTypeInfos.registerByClass(argumentClass, info);
+            AccessorArgumentTypeInfos.bookshelf$byClass().put(argumentClass, info);
         }
     }
 

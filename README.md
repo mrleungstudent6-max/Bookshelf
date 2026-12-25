@@ -54,5 +54,14 @@ dependencies {
 [![](https://assets.blamejared.com/nodecraft/darkhax.jpg)](https://nodecraft.com/r/darkhax)    
 Bookshelf is sponsored by Nodecraft. Use code **[DARKHAX](https://nodecraft.com/r/darkhax)** for 30% of your first month of service!
 <!-- sponsor-end -->
-## Forge
-The official Forge builds of Bookshelf stopped at 21.1.60, before the old `IContentProvider` system was replaced by `ContentProvider`. Published Forge mods for this version still use the old system, so the Forge version on this branch supports both. The other loaders only support the new system. Set the `BUILD_NUMBER` environment variable when building, because many Forge mods need Bookshelf 21.1.10 or newer. The published jar uses `BUILD_NUMBER=100`.
+## Changes on this branch
+This branch is based on the official 21.1 version and has the same features on Forge, Fabric, and NeoForge.
+
+- **Old mods still work.** Bookshelf 21.1.76 replaced the `IContentProvider` system with `ContentProvider`, and later versions stop the game when a mod still uses the old one. This version supports both, so old and new versions of mods can be used together. The official Forge builds stopped at 21.1.60 and never received the new system.
+- **`/bookshelf doctor`** lists the mods that use Bookshelf, the versions they accept, and which of them still use the old system. If a mod fails to register its content, the error also names that mod.
+- **`/bookshelf loot <table>`** lists what a loot table can generate and the chance of each item. The chances do not include luck, enchantments, or changes made by the code of other mods.
+- **`/bookshelf hand give|recipe|loot_table`** creates a give command, a recipe file, or a loot table file from the held item. Click the text to copy it.
+- **Traditional Chinese** translations for Taiwan and Hong Kong.
+- Fixed `ContentProvider#defineBlockRenderTypes` having no effect on NeoForge.
+
+Set the `BUILD_NUMBER` environment variable when building, because many mods need a minimum version of Bookshelf. The published jars use `BUILD_NUMBER=115`.

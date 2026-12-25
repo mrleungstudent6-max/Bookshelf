@@ -4,8 +4,7 @@ import net.darkhax.bookshelf.common.api.registry.ContentProvider;
 import net.darkhax.bookshelf.common.api.service.Services;
 import net.darkhax.bookshelf.common.impl.BookshelfMod;
 import net.darkhax.bookshelf.common.impl.Constants;
-import net.darkhax.bookshelf.forge.impl.legacy.LegacyContentAdapter;
-import net.darkhax.bookshelf.forge.impl.legacy.LegacyContentClient;
+import net.darkhax.bookshelf.common.impl.legacy.LegacyContentAdapter;
 import net.darkhax.bookshelf.forge.impl.util.ForgeRegistryHelper;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -27,7 +26,7 @@ public class ForgeMod {
             }
         }
         if (Services.PLATFORM.isPhysicalClient()) {
-            modBus.addListener(LegacyContentClient::registerParticles);
+            modBus.addListener(ForgeModClient::registerParticles);
         }
     }
 }

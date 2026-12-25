@@ -3,9 +3,11 @@ package net.darkhax.bookshelf.common.api.service;
 import net.darkhax.bookshelf.common.api.function.CachedSupplier;
 import net.darkhax.bookshelf.common.api.network.INetworkHandler;
 import net.darkhax.bookshelf.common.api.registry.ContentProvider;
+import net.darkhax.bookshelf.common.api.registry.IContentProvider;
 import net.darkhax.bookshelf.common.api.util.IGameplayHelper;
 import net.darkhax.bookshelf.common.api.util.IPlatformHelper;
 import net.darkhax.bookshelf.common.impl.Constants;
+import net.darkhax.bookshelf.common.impl.legacy.LegacyContentAdapter;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -23,7 +25,12 @@ import java.util.stream.Stream;
 public class Services {
 
     public static final IPlatformHelper PLATFORM = load(IPlatformHelper.class);
-    public static final CachedSupplier<List<ContentProvider>> CONTENT = CachedSupplier.cache(() -> Stream.concat(loadMany(ContentProvider.class).stream(), PLATFORM.getLegacyContent().stream()).toList());
+    /**
+     * Content from mods that still use the old system. They are also included in {@link #CONTENT}.
+     */
+    @Deprecated
+    public static final CachedSupplier<List<IContentProvider>> CONTENT_PROVIDERS = CachedSupplier.cache(() -> loadMany(IContentProvider.class));
+    public static final CachedSupplier<List<ContentProvider>> CONTENT = CachedSupplier.cache(() -> Stream.concat(loadMany(ContentProvider.class).stream(), CONTENT_PROVIDERS.get().stream().map(LegacyContentAdapter::new)).toList());
     public static final IGameplayHelper GAMEPLAY = load(IGameplayHelper.class);
     public static final INetworkHandler NETWORK = load(INetworkHandler.class);
 
