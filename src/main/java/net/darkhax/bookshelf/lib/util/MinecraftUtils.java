@@ -30,7 +30,7 @@ public final class MinecraftUtils {
         
         System.out.println();
         Constants.LOG.info("---=== Shutting down Minecraft! ===---");
-        FMLCommonHandler.instance().exitJava(0, false);
+        FMLCommonHandler.instance().handleExit(0);
     }
     
     /**
@@ -91,7 +91,7 @@ public final class MinecraftUtils {
             
             System.out.println();
             Constants.LOG.info("---=== Restarting Minecraft! ===---");
-            FMLCommonHandler.instance().exitJava(0, false);
+            FMLCommonHandler.instance().handleExit(0);
         }
         catch (Throwable exception) {
             

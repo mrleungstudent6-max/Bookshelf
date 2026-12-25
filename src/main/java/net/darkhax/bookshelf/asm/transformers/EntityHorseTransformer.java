@@ -55,7 +55,7 @@ public class EntityHorseTransformer {
         newMethod.visitVarInsn(Opcodes.ALOAD, 0);
         newMethod.visitFieldInsn(Opcodes.GETFIELD, "net/minecraft/entity/passive/EntityHorse", dataWatcher, "Lnet/minecraft/entity/DataWatcher;");
         newMethod.visitIntInsn(Opcodes.BIPUSH, 23);
-        newMethod.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/DataWatcher", getWatchableObjectItemStack, "(I)Lnet/minecraft/item/ItemStack;", false);
+        newMethod.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/DataWatcher", getWatchableObjectItemStack, "(I)Lnet/minecraft/item/ItemStack;");
         newMethod.visitInsn(Opcodes.ARETURN);
         
         Label l1 = new Label();
@@ -88,7 +88,7 @@ public class EntityHorseTransformer {
         newMethod.visitInsn(Opcodes.DUP);
         newMethod.visitFieldInsn(Opcodes.GETSTATIC, "net/minecraft/init/Items", stick, "Lnet/minecraft/item/Item;");
         newMethod.visitInsn(Opcodes.ICONST_0);
-        newMethod.visitMethodInsn(Opcodes.INVOKESPECIAL, "net/minecraft/item/ItemStack", "<init>", "(Lnet/minecraft/item/Item;I)V", false);
+        newMethod.visitMethodInsn(Opcodes.INVOKESPECIAL, "net/minecraft/item/ItemStack", "<init>", "(Lnet/minecraft/item/Item;I)V");
         newMethod.visitVarInsn(Opcodes.ASTORE, 1);
         newMethod.visitLabel(l1);
         newMethod.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
@@ -96,7 +96,7 @@ public class EntityHorseTransformer {
         newMethod.visitFieldInsn(Opcodes.GETFIELD, "net/minecraft/entity/passive/EntityHorse", dataWatcher, "Lnet/minecraft/entity/DataWatcher;");
         newMethod.visitIntInsn(Opcodes.BIPUSH, 23);
         newMethod.visitVarInsn(Opcodes.ALOAD, 1);
-        newMethod.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/DataWatcher", updateObject, "(ILjava/lang/Object;)V", false);
+        newMethod.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/DataWatcher", updateObject, "(ILjava/lang/Object;)V");
         
         Label l3 = new Label();
         newMethod.visitLabel(l3);
@@ -126,22 +126,22 @@ public class EntityHorseTransformer {
         
         newInstr.add(new LabelNode());
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/entity/passive/EntityHorse", "getCustomBookshelfArmor", "()Lnet/minecraft/item/ItemStack;", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/entity/passive/EntityHorse", "getCustomBookshelfArmor", "()Lnet/minecraft/item/ItemStack;"));
         newInstr.add(new VarInsnNode(Opcodes.ASTORE, 1));
         newInstr.add(new LabelNode());
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getItem, "()Lnet/minecraft/item/Item;", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getItem, "()Lnet/minecraft/item/Item;"));
         newInstr.add(new TypeInsnNode(Opcodes.INSTANCEOF, "net/darkhax/bookshelf/items/ItemHorseArmor"));
         
         LabelNode l2 = new LabelNode();
         newInstr.add(new JumpInsnNode(Opcodes.IFEQ, l2));
         newInstr.add(new LabelNode());
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getItem, "()Lnet/minecraft/item/Item;", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getItem, "()Lnet/minecraft/item/Item;"));
         newInstr.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/darkhax/bookshelf/items/ItemHorseArmor"));
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 0));
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/darkhax/bookshelf/items/ItemHorseArmor", "getArmorValue", "(Lnet/minecraft/entity/passive/EntityHorse;Lnet/minecraft/item/ItemStack;)I", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/darkhax/bookshelf/items/ItemHorseArmor", "getArmorValue", "(Lnet/minecraft/entity/passive/EntityHorse;Lnet/minecraft/item/ItemStack;)I"));
         newInstr.add(new InsnNode(Opcodes.IRETURN));
         newInstr.add(l2);
         
@@ -158,7 +158,7 @@ public class EntityHorseTransformer {
         
         InsnList needle = new InsnList();
         needle.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        needle.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/passive/EntityHorse", isHorseSaddled, "()Z", false));
+        needle.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/passive/EntityHorse", isHorseSaddled, "()Z"));
         needle.add(new VarInsnNode(Opcodes.ISTORE, 3));
         
         AbstractInsnNode pointer = ASMHelper.findLastNodeFromNeedle(method.instructions, needle);
@@ -167,7 +167,7 @@ public class EntityHorseTransformer {
         
         newInstr.add(new LabelNode());
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/entity/passive/EntityHorse", "getCustomBookshelfArmor", "()Lnet/minecraft/item/ItemStack;", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/entity/passive/EntityHorse", "getCustomBookshelfArmor", "()Lnet/minecraft/item/ItemStack;"));
         newInstr.add(new VarInsnNode(Opcodes.ASTORE, 4));
         
         method.instructions.insert(pointer, newInstr);
@@ -176,22 +176,22 @@ public class EntityHorseTransformer {
         needle.add(new LdcInsnNode("mob.horse.armor"));
         needle.add(new LdcInsnNode(new Float("0.5")));
         needle.add(new InsnNode(Opcodes.FCONST_1));
-        needle.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/passive/EntityHorse", playSound, "(Ljava/lang/String;FF)V", false));
+        needle.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/passive/EntityHorse", playSound, "(Ljava/lang/String;FF)V"));
         needle.add(new LabelNode());
         
         pointer = ASMHelper.findLastNodeFromNeedle(method.instructions, needle);
         
         newInstr = new InsnList();
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getItem, "()Lnet/minecraft/item/Item;", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getItem, "()Lnet/minecraft/item/Item;"));
         newInstr.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/init/Items", stick, "Lnet/minecraft/item/Item;"));
         
         LabelNode l9 = new LabelNode();
         newInstr.add(new JumpInsnNode(Opcodes.IF_ACMPNE, l9));
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 4));
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/entity/passive/EntityHorse", "getCustomBookshelfArmor", "()Lnet/minecraft/item/ItemStack;", false));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", isItemEqual, "(Lnet/minecraft/item/ItemStack;)Z", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/entity/passive/EntityHorse", "getCustomBookshelfArmor", "()Lnet/minecraft/item/ItemStack;"));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", isItemEqual, "(Lnet/minecraft/item/ItemStack;)Z"));
         newInstr.add(new JumpInsnNode(Opcodes.IFNE, l9));
         
         newInstr.add(new LabelNode());
@@ -199,7 +199,7 @@ public class EntityHorseTransformer {
         newInstr.add(new LdcInsnNode("mob.horse.armor"));
         newInstr.add(new LdcInsnNode(new Float("0.5")));
         newInstr.add(new InsnNode(Opcodes.FCONST_1));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/passive/EntityHorse", playSound, "(Ljava/lang/String;FF)V", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/passive/EntityHorse", playSound, "(Ljava/lang/String;FF)V"));
         newInstr.add(l9);
         
         method.instructions.insert(pointer, newInstr);
@@ -218,7 +218,7 @@ public class EntityHorseTransformer {
         
         InsnList needle = new InsnList();
         needle.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        needle.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/passive/EntityHorse", getHorseArmorIndexSynced, "()I", false));
+        needle.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/passive/EntityHorse", getHorseArmorIndexSynced, "()I"));
         needle.add(new VarInsnNode(Opcodes.ISTORE, 3));
         
         AbstractInsnNode node = ASMHelper.findLastNodeFromNeedle(method.instructions, needle);
@@ -228,13 +228,13 @@ public class EntityHorseTransformer {
         LabelNode l17 = new LabelNode();
         newInstr.add(l17);
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/entity/passive/EntityHorse", "getCustomBookshelfArmor", "()Lnet/minecraft/item/ItemStack;", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/entity/passive/EntityHorse", "getCustomBookshelfArmor", "()Lnet/minecraft/item/ItemStack;"));
         newInstr.add(new VarInsnNode(Opcodes.ASTORE, 4));
         
         LabelNode l18 = new LabelNode();
         newInstr.add(l18);
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getItem, "()Lnet/minecraft/item/Item;", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getItem, "()Lnet/minecraft/item/Item;"));
         newInstr.add(new TypeInsnNode(Opcodes.INSTANCEOF, "net/darkhax/bookshelf/items/ItemHorseArmor"));
         
         LabelNode l19 = new LabelNode();
@@ -246,11 +246,11 @@ public class EntityHorseTransformer {
         newInstr.add(new FieldInsnNode(Opcodes.GETFIELD, "net/minecraft/entity/passive/EntityHorse", horseTextureArray, "[Ljava/lang/String;"));
         newInstr.add(new InsnNode(Opcodes.ICONST_2));
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getItem, "()Lnet/minecraft/item/Item;", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getItem, "()Lnet/minecraft/item/Item;"));
         newInstr.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/darkhax/bookshelf/items/ItemHorseArmor"));
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 0));
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/darkhax/bookshelf/items/ItemHorseArmor", "getArmorTexture", "(Lnet/minecraft/entity/passive/EntityHorse;Lnet/minecraft/item/ItemStack;)Ljava/lang/String;", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/darkhax/bookshelf/items/ItemHorseArmor", "getArmorTexture", "(Lnet/minecraft/entity/passive/EntityHorse;Lnet/minecraft/item/ItemStack;)Ljava/lang/String;"));
         newInstr.add(new InsnNode(Opcodes.AASTORE));
         
         LabelNode l21 = new LabelNode();
@@ -260,14 +260,14 @@ public class EntityHorseTransformer {
         newInstr.add(new InsnNode(Opcodes.DUP));
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 0));
         newInstr.add(new FieldInsnNode(Opcodes.GETFIELD, "net/minecraft/entity/passive/EntityHorse", texturePrefix, "Ljava/lang/String;"));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/String", "valueOf", "(Ljava/lang/Object;)Ljava/lang/String;", false));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/StringBuilder", "<init>", "(Ljava/lang/String;)V", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/String", "valueOf", "(Ljava/lang/Object;)Ljava/lang/String;"));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/StringBuilder", "<init>", "(Ljava/lang/String;)V"));
         newInstr.add(new LdcInsnNode("cst-"));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;"));
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getUnlocalizedName, "()Ljava/lang/String;", false));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", false));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/StringBuilder", "toString", "()Ljava/lang/String;", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getUnlocalizedName, "()Ljava/lang/String;"));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/StringBuilder", "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;"));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/StringBuilder", "toString", "()Ljava/lang/String;"));
         newInstr.add(new FieldInsnNode(Opcodes.PUTFIELD, "net/minecraft/entity/passive/EntityHorse", texturePrefix, "Ljava/lang/String;"));
         newInstr.add(new InsnNode(Opcodes.RETURN));
         newInstr.add(l19);
@@ -297,8 +297,8 @@ public class EntityHorseTransformer {
         newInstr.add(new VarInsnNode(Opcodes.ALOAD, 0));
         newInstr.add(new FieldInsnNode(Opcodes.GETFIELD, "net/minecraft/entity/passive/EntityHorse", horseChest, "Lnet/minecraft/inventory/AnimalChest;"));
         newInstr.add(new InsnNode(Opcodes.ICONST_1));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/inventory/AnimalChest", getStackInSlot, "(I)Lnet/minecraft/item/ItemStack;", false));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/entity/passive/EntityHorse", "setCustomBookshelfArmor", "(Lnet/minecraft/item/ItemStack;)V", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/inventory/AnimalChest", getStackInSlot, "(I)Lnet/minecraft/item/ItemStack;"));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/entity/passive/EntityHorse", "setCustomBookshelfArmor", "(Lnet/minecraft/item/ItemStack;)V"));
         newInstr.add(new LabelNode());
         
         method.instructions.insertBefore(pointer, newInstr);
@@ -317,8 +317,8 @@ public class EntityHorseTransformer {
         needle.add(new FieldInsnNode(Opcodes.GETFIELD, "net/minecraft/entity/passive/EntityHorse", dataWatcher, "Lnet/minecraft/entity/DataWatcher;"));
         needle.add(new IntInsnNode(Opcodes.BIPUSH, 22));
         needle.add(new InsnNode(Opcodes.ICONST_0));
-        needle.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Integer", "valueOf", "(I)Ljava/lang/Integer;", false));
-        needle.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/DataWatcher", addObject, "(ILjava/lang/Object;)V", false));
+        needle.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Integer", "valueOf", "(I)Ljava/lang/Integer;"));
+        needle.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/DataWatcher", addObject, "(ILjava/lang/Object;)V"));
         
         AbstractInsnNode pointer = ASMHelper.findLastNodeFromNeedle(method.instructions, needle);
         
@@ -331,8 +331,8 @@ public class EntityHorseTransformer {
         newInstr.add(new InsnNode(Opcodes.DUP));
         newInstr.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/init/Items", stick, "Lnet/minecraft/item/Item;"));
         newInstr.add(new InsnNode(Opcodes.ICONST_0));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/item/ItemStack", "<init>", "(Lnet/minecraft/item/Item;I)V", false));
-        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/DataWatcher", addObject, "(ILjava/lang/Object;)V", false));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "net/minecraft/item/ItemStack", "<init>", "(Lnet/minecraft/item/Item;I)V"));
+        newInstr.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/DataWatcher", addObject, "(ILjava/lang/Object;)V"));
         
         method.instructions.insert(pointer, newInstr);
     }

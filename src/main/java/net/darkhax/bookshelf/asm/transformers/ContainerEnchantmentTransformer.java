@@ -33,7 +33,7 @@ public class ContainerEnchantmentTransformer {
         needle.add(new FieldInsnNode(Opcodes.GETFIELD, "net/minecraft/inventory/ContainerEnchantment", enchantLevels, "[I"));
         needle.add(new VarInsnNode(Opcodes.ILOAD, 2));
         needle.add(new InsnNode(Opcodes.IALOAD));
-        needle.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/minecraft/enchantment/EnchantmentHelper", buildEnchantmentList, "(Ljava/util/Random;Lnet/minecraft/item/ItemStack;I)Ljava/util/List;", false));
+        needle.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/minecraft/enchantment/EnchantmentHelper", buildEnchantmentList, "(Ljava/util/Random;Lnet/minecraft/item/ItemStack;I)Ljava/util/List;"));
         needle.add(new VarInsnNode(Opcodes.ASTORE, 4));
         
         InsnList newInsns = new InsnList();
@@ -45,7 +45,7 @@ public class ContainerEnchantmentTransformer {
         newInsns.add(new VarInsnNode(Opcodes.ALOAD, 3));
         newInsns.add(new VarInsnNode(Opcodes.ILOAD, 2));
         newInsns.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        newInsns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/darkhax/bookshelf/handler/BookshelfHooks", "onItemEnchanted", "(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/item/ItemStack;ILjava/util/List;)Ljava/util/List;", false));
+        newInsns.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/darkhax/bookshelf/handler/BookshelfHooks", "onItemEnchanted", "(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/item/ItemStack;ILjava/util/List;)Ljava/util/List;"));
         newInsns.add(new VarInsnNode(Opcodes.ASTORE, 4));
         newInsns.add(exit);
         

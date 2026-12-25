@@ -35,7 +35,7 @@ public class CreativeTabsTransformer {
         preInsns.add(preStart);
         preInsns.add(new VarInsnNode(ALOAD, 0));
         preInsns.add(new VarInsnNode(ALOAD, 1));
-        preInsns.add(new MethodInsnNode(INVOKESTATIC, "net/darkhax/bookshelf/handler/BookshelfHooks", "onCreativeTabDisplayPre", "(Lnet/minecraft/creativetab/CreativeTabs;Ljava/util/List;)Z", false));
+        preInsns.add(new MethodInsnNode(INVOKESTATIC, "net/darkhax/bookshelf/handler/BookshelfHooks", "onCreativeTabDisplayPre", "(Lnet/minecraft/creativetab/CreativeTabs;Ljava/util/List;)Z"));
         LabelNode l1 = new LabelNode();
         preInsns.add(new JumpInsnNode(IFEQ, l1));
         LabelNode l2 = new LabelNode();
@@ -51,8 +51,8 @@ public class CreativeTabsTransformer {
         postNeedle.add(new VarInsnNode(ALOAD, 0));
         postNeedle.add(new VarInsnNode(ALOAD, 1));
         postNeedle.add(new VarInsnNode(ALOAD, 0));
-        postNeedle.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/creativetab/CreativeTabs", getRelevantEnchantmentTypes, "()[Lnet/minecraft/enchantment/EnumEnchantmentType;", false));
-        postNeedle.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/creativetab/CreativeTabs", addEnchantmentBooksToList, "(Ljava/util/List;[Lnet/minecraft/enchantment/EnumEnchantmentType;)V", false));
+        postNeedle.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/creativetab/CreativeTabs", getRelevantEnchantmentTypes, "()[Lnet/minecraft/enchantment/EnumEnchantmentType;"));
+        postNeedle.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/creativetab/CreativeTabs", addEnchantmentBooksToList, "(Ljava/util/List;[Lnet/minecraft/enchantment/EnumEnchantmentType;)V"));
         postNeedle.add(l14);
         
         InsnList postInsns = new InsnList();
@@ -60,7 +60,7 @@ public class CreativeTabsTransformer {
         postInsns.add(post);
         postInsns.add(new VarInsnNode(ALOAD, 0));
         postInsns.add(new VarInsnNode(ALOAD, 1));
-        postInsns.add(new MethodInsnNode(INVOKESTATIC, "net/darkhax/bookshelf/handler/BookshelfHooks", "onCreativeTabDisplayPost", "(Lnet/minecraft/creativetab/CreativeTabs;Ljava/util/List;)V", false));
+        postInsns.add(new MethodInsnNode(INVOKESTATIC, "net/darkhax/bookshelf/handler/BookshelfHooks", "onCreativeTabDisplayPost", "(Lnet/minecraft/creativetab/CreativeTabs;Ljava/util/List;)V"));
         
         AbstractInsnNode pointer = ASMHelper.findLastNodeFromNeedle(method.instructions, postNeedle);
         method.instructions.insert(pointer, postInsns);

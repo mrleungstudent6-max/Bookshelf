@@ -39,7 +39,7 @@ public class PotionTransformer {
         LabelNode end = new LabelNode();
         instructions.add(start);
         instructions.add(new VarInsnNode(ALOAD, 0));
-        instructions.add(new MethodInsnNode(INVOKESTATIC, "net/darkhax/bookshelf/handler/BookshelfHooks", "onPotionConstructed", "(Lnet/minecraft/potion/Potion;)V", false));
+        instructions.add(new MethodInsnNode(INVOKESTATIC, "net/darkhax/bookshelf/handler/BookshelfHooks", "onPotionConstructed", "(Lnet/minecraft/potion/Potion;)V"));
         instructions.add(end);
         
         AbstractInsnNode pointer = ASMHelper.findLastNodeFromNeedle(method.instructions, needle);

@@ -37,7 +37,6 @@ public class ForgeEventHandler {
             if (recipe != null && ItemStackUtils.isValidStack(recipe.output) && ItemStackUtils.areStacksSimilarWithSize(event.left, recipe.inputLeft) && ItemStackUtils.areStacksSimilarWithSize(event.right, recipe.inputRight)) {
                 
                 event.cost = recipe.getExperienceCost(event.left, event.right, event.name);
-                event.materialCost = recipe.getMaterialCost(event.left, event.right, event.name);
                 
                 if (recipe.nameTaxt != null && !recipe.nameTaxt.isEmpty()) {
                     

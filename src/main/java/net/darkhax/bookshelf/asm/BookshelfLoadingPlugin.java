@@ -8,7 +8,7 @@ import net.darkhax.bookshelf.lib.Constants;
 
 @IFMLLoadingPlugin.SortingIndex(1001)
 @IFMLLoadingPlugin.TransformerExclusions("net.darkhax.bookshelf.asm")
-@IFMLLoadingPlugin.MCVersion("1.7.10")
+@IFMLLoadingPlugin.MCVersion("1.7.2")
 public class BookshelfLoadingPlugin implements IFMLLoadingPlugin {
     
     @Override

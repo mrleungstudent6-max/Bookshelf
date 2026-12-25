@@ -34,22 +34,22 @@ public class ItemColorTransformer {
         LabelNode l0 = new LabelNode();
         insns.add(l0);
         insns.add(new VarInsnNode(ALOAD, 1));
-        insns.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/item/ItemStack", hasTagCompound, "()Z", false));
+        insns.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/item/ItemStack", hasTagCompound, "()Z"));
         
         LabelNode l1 = new LabelNode();
         insns.add(new JumpInsnNode(IFEQ, l1));
         insns.add(new VarInsnNode(ALOAD, 1));
-        insns.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getTagCompound, "()Lnet/minecraft/nbt/NBTTagCompound;", false));
+        insns.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getTagCompound, "()Lnet/minecraft/nbt/NBTTagCompound;"));
         insns.add(new LdcInsnNode("bookshelfColor"));
-        insns.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/nbt/NBTTagCompound", hasKey, "(Ljava/lang/String;)Z", false));
+        insns.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/nbt/NBTTagCompound", hasKey, "(Ljava/lang/String;)Z"));
         insns.add(new JumpInsnNode(IFEQ, l1));
         
         LabelNode l2 = new LabelNode();
         insns.add(l2);
         insns.add(new VarInsnNode(ALOAD, 1));
-        insns.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getTagCompound, "()Lnet/minecraft/nbt/NBTTagCompound;", false));
+        insns.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/item/ItemStack", getTagCompound, "()Lnet/minecraft/nbt/NBTTagCompound;"));
         insns.add(new LdcInsnNode("bookshelfColor"));
-        insns.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/nbt/NBTTagCompound", getInteger, "(Ljava/lang/String;)I", false));
+        insns.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/nbt/NBTTagCompound", getInteger, "(Ljava/lang/String;)I"));
         insns.add(new InsnNode(IRETURN));
         insns.add(l1);
         

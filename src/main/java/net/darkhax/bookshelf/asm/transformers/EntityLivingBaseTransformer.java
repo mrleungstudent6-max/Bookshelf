@@ -6,6 +6,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.*;
 
 import net.darkhax.bookshelf.asm.ASMHelper;
+import net.darkhax.bookshelf.asm.Mappings;
 
 public class EntityLivingBaseTransformer {
     
@@ -16,14 +17,14 @@ public class EntityLivingBaseTransformer {
         if (ASMHelper.hasClassMethodName(itemClass, "curePotionEffects"))
             transformcurePotionEffects(ASMHelper.getMethodFromClass(itemClass, "curePotionEffects", "(Lnet/minecraft/item/ItemStack;)V"));
             
-        if (ASMHelper.hasClassMethodName(itemClass, "onNewPotionEffect"))
-            transform(ASMHelper.getMethodFromClass(itemClass, "onNewPotionEffect", "(Lnet/minecraft/potion/PotionEffect;)V"), "onNewPotionEffect");
+        if (ASMHelper.hasClassMethodName(itemClass, Mappings.onNewPotionEffect))
+            transform(ASMHelper.getMethodFromClass(itemClass, Mappings.onNewPotionEffect, "(Lnet/minecraft/potion/PotionEffect;)V"), "onNewPotionEffect");
             
-        if (ASMHelper.hasClassMethodName(itemClass, "onChangedPotionEffect"))
-            transform(ASMHelper.getMethodFromClass(itemClass, "onChangedPotionEffect", "(Lnet/minecraft/potion/PotionEffect;Z)V"), "onChangedPotionEffect");
+        if (ASMHelper.hasClassMethodName(itemClass, Mappings.onChangedPotionEffect))
+            transform(ASMHelper.getMethodFromClass(itemClass, Mappings.onChangedPotionEffect, "(Lnet/minecraft/potion/PotionEffect;Z)V"), "onChangedPotionEffect");
             
-        if (ASMHelper.hasClassMethodName(itemClass, "onFinishedPotionEffect"))
-            transform(ASMHelper.getMethodFromClass(itemClass, "onFinishedPotionEffect", "(Lnet/minecraft/potion/PotionEffect;)V"), "onFinishedPotionEffect");
+        if (ASMHelper.hasClassMethodName(itemClass, Mappings.onFinishedPotionEffect))
+            transform(ASMHelper.getMethodFromClass(itemClass, Mappings.onFinishedPotionEffect, "(Lnet/minecraft/potion/PotionEffect;)V"), "onFinishedPotionEffect");
             
         return ASMHelper.createByteArrayFromClass(itemClass, ClassWriter.COMPUTE_MAXS);
     }
@@ -42,7 +43,7 @@ public class EntityLivingBaseTransformer {
         newInsns.add(start);
         newInsns.add(new VarInsnNode(ALOAD, 0));
         newInsns.add(new VarInsnNode(ALOAD, 1));
-        newInsns.add(new MethodInsnNode(INVOKESTATIC, "net/darkhax/bookshelf/handler/BookshelfHooks", "onPotionsCured", "(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;)Z", false));
+        newInsns.add(new MethodInsnNode(INVOKESTATIC, "net/darkhax/bookshelf/handler/BookshelfHooks", "onPotionsCured", "(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;)Z"));
         
         LabelNode procede = new LabelNode();
         newInsns.add(new JumpInsnNode(IFEQ, procede));
@@ -68,7 +69,7 @@ public class EntityLivingBaseTransformer {
         
         newInsns.add(new VarInsnNode(ALOAD, 1));
         newInsns.add(new VarInsnNode(ALOAD, 0));
-        newInsns.add(new MethodInsnNode(INVOKESTATIC, "net/darkhax/bookshelf/handler/BookshelfHooks", hook, "(Lnet/minecraft/potion/PotionEffect;Lnet/minecraft/entity/EntityLivingBase;)V", false));
+        newInsns.add(new MethodInsnNode(INVOKESTATIC, "net/darkhax/bookshelf/handler/BookshelfHooks", hook, "(Lnet/minecraft/potion/PotionEffect;Lnet/minecraft/entity/EntityLivingBase;)V"));
         
         method.instructions.insertBefore(method.instructions.getFirst(), newInsns);
     }

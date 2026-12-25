@@ -32,20 +32,20 @@ public class EnchantmentHelperTransformer {
         instructions.add(new TypeInsnNode(NEW, "net/darkhax/bookshelf/event/LootingEvent"));
         instructions.add(new InsnNode(DUP));
         instructions.add(new VarInsnNode(ALOAD, 0));
-        instructions.add(new MethodInsnNode(INVOKESPECIAL, "net/darkhax/bookshelf/event/LootingEvent", "<init>", "(Lnet/minecraft/entity/EntityLivingBase;)V", false));
+        instructions.add(new MethodInsnNode(INVOKESPECIAL, "net/darkhax/bookshelf/event/LootingEvent", "<init>", "(Lnet/minecraft/entity/EntityLivingBase;)V"));
         instructions.add(new VarInsnNode(ASTORE, 1));
         
         LabelNode bus = new LabelNode();
         instructions.add(bus);
         instructions.add(new FieldInsnNode(GETSTATIC, "net/minecraftforge/common/MinecraftForge", "EVENT_BUS", "Lcpw/mods/fml/common/eventhandler/EventBus;"));
         instructions.add(new VarInsnNode(ALOAD, 1));
-        instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "cpw/mods/fml/common/eventhandler/EventBus", "post", "(Lcpw/mods/fml/common/eventhandler/Event;)Z", false));
+        instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "cpw/mods/fml/common/eventhandler/EventBus", "post", "(Lcpw/mods/fml/common/eventhandler/Event;)Z"));
         instructions.add(new InsnNode(POP));
         
         LabelNode l1 = new LabelNode();
         instructions.add(l1);
         instructions.add(new VarInsnNode(ALOAD, 1));
-        instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "net/darkhax/bookshelf/event/LootingEvent", "getResult", "()Lcpw/mods/fml/common/eventhandler/Event$Result;", false));
+        instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "net/darkhax/bookshelf/event/LootingEvent", "getResult", "()Lcpw/mods/fml/common/eventhandler/Event$Result;"));
         instructions.add(new FieldInsnNode(GETSTATIC, "cpw/mods/fml/common/eventhandler/Event$Result", "ALLOW", "Lcpw/mods/fml/common/eventhandler/Event$Result;"));
         
         LabelNode l2 = new LabelNode();
@@ -60,7 +60,7 @@ public class EnchantmentHelperTransformer {
         
         instructions.add(new FrameNode(F_APPEND, 1, new Object[] { "net/darkhax/bookshelf/event/LootingEvent" }, 0, null));
         instructions.add(new VarInsnNode(ALOAD, 1));
-        instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "net/darkhax/bookshelf/event/LootingEvent", "getResult", "()Lcpw/mods/fml/common/eventhandler/Event$Result;", false));
+        instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "net/darkhax/bookshelf/event/LootingEvent", "getResult", "()Lcpw/mods/fml/common/eventhandler/Event$Result;"));
         instructions.add(new FieldInsnNode(GETSTATIC, "cpw/mods/fml/common/eventhandler/Event$Result", "DENY", "Lcpw/mods/fml/common/eventhandler/Event$Result;"));
         
         LabelNode l4 = new LabelNode();
