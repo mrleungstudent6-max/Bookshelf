@@ -8,6 +8,7 @@ import java.util.Set;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
+import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 public class BiomeUtils {
     
@@ -40,7 +41,10 @@ public class BiomeUtils {
         
         if (typeMap.isEmpty()) {
             
-            for (final Type type : BiomeDictionary.Type.getAll()) {
+            // Forge does not have a method for this in this version.
+            final Map<String, Type> types = ReflectionHelper.getPrivateValue(Type.class, null, "byName");
+            
+            for (final Type type : types.values()) {
                 
                 typeMap.put(type.getName(), type);
             }
