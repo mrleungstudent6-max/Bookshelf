@@ -49,7 +49,7 @@ public abstract class RecipeProviderBase<T extends FinishedRecipe> extends Recip
                 throw new IllegalStateException("Duplicate recipe " + id);
             }
             
-            RecipeProvider.saveRecipe(cache, recipe.serializeRecipe(), output.resolve("data/" + id.getNamespace() + "/recipes/" + id.getPath() + ".json"));
+            this.saveRecipe(cache, recipe.serializeRecipe(), output.resolve("data/" + id.getNamespace() + "/recipes/" + id.getPath() + ".json"));
             
             final JsonObject advancement = recipe.serializeAdvancement();
             

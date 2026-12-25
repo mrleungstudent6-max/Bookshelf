@@ -58,6 +58,12 @@ public final class SerializerGameRegistry<V> implements ISerializer<V> {
     
     private final V getFromId (ResourceLocation id) {
         
-        return this.registry.getOptional(id).orElseThrow( () -> new JsonParseException("Could not find " + this.registry.key().location().toString() + " with ID " + id.toString()));
+        return this.registry.getOptional(id).orElseThrow( () -> new JsonParseException("Could not find " + this.getRegistryName() + " with ID " + id.toString()));
+    }
+    
+    @SuppressWarnings("unchecked")
+    private String getRegistryName () {
+        
+        return String.valueOf(((Registry<Registry<V>>) (Registry<?>) Registry.REGISTRY).getKey(this.registry));
     }
 }

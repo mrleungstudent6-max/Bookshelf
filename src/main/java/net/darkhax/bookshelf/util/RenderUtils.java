@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Random;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
 
@@ -42,7 +43,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -323,6 +323,13 @@ public final class RenderUtils {
         }
     }
     
+    private static void renderText (PoseStack matrix, Font fontRenderer, String text, int x, int y, int color) {
+        
+        final MultiBufferSource.BufferSource buffer = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
+        fontRenderer.drawInBatch(text, x, y, color, false, matrix.last().pose(), buffer, false, 0, 15728880);
+        buffer.endBatch();
+    }
+    
     public static void renderLinesWrapped (PoseStack matrix, int x, int y, Component text, int textWidth) {
         
         final Font font = Minecraft.getInstance().font;
@@ -332,15 +339,15 @@ public final class RenderUtils {
     public static void renderLinesWrapped (PoseStack matrix, Font fontRenderer, int x, int y, int spacing, int defaultColor, Component text, int textWidth) {
         
         // trimStringToWidth is actually wrapToWidth
-        renderLinesWrapped(matrix, fontRenderer, x, y, spacing, defaultColor, fontRenderer.split(text, textWidth));
+        renderLinesWrapped(matrix, fontRenderer, x, y, spacing, defaultColor, fontRenderer.split(text.getColoredString(), textWidth));
     }
     
-    public static void renderLinesWrapped (PoseStack matrix, Font fontRenderer, int x, int y, int spacing, int defaultColor, List<FormattedCharSequence> lines) {
+    public static void renderLinesWrapped (PoseStack matrix, Font fontRenderer, int x, int y, int spacing, int defaultColor, List<String> lines) {
         
         for (int lineNum = 0; lineNum < lines.size(); lineNum++) {
             
-            final FormattedCharSequence lineFragment = lines.get(lineNum);
-            fontRenderer.draw(matrix, lineFragment, x, y + lineNum * spacing, defaultColor);
+            final String lineFragment = lines.get(lineNum);
+            renderText(matrix, fontRenderer, lineFragment, x, y + lineNum * spacing, defaultColor);
         }
     }
     
@@ -353,16 +360,16 @@ public final class RenderUtils {
     public static int renderLinesReversed (PoseStack matrix, Font fontRenderer, int x, int y, int spacing, int defaultColor, Component text, int textWidth) {
         
         // trimStringToWidth is actually wrapToWidth
-        return renderLinesReversed(matrix, fontRenderer, x, y, spacing, defaultColor, fontRenderer.split(text, textWidth));
+        return renderLinesReversed(matrix, fontRenderer, x, y, spacing, defaultColor, fontRenderer.split(text.getColoredString(), textWidth));
     }
     
-    public static int renderLinesReversed (PoseStack matrix, Font fontRenderer, int x, int y, int spacing, int defaultColor, List<FormattedCharSequence> lines) {
+    public static int renderLinesReversed (PoseStack matrix, Font fontRenderer, int x, int y, int spacing, int defaultColor, List<String> lines) {
         
         final int lineCount = lines.size();
         for (int lineNum = lineCount - 1; lineNum >= 0; lineNum--) {
             
-            final FormattedCharSequence lineFragment = lines.get(lineCount - 1 - lineNum);
-            fontRenderer.draw(matrix, lineFragment, x, y - (lineNum + 1) * (spacing + 1), defaultColor);
+            final String lineFragment = lines.get(lineCount - 1 - lineNum);
+            renderText(matrix, fontRenderer, lineFragment, x, y - (lineNum + 1) * (spacing + 1), defaultColor);
         }
         
         return lineCount * (spacing + 1);

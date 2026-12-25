@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import net.darkhax.bookshelf.util.RecipeUtils;
-import net.minecraft.tags.SetTag;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.LazyLoadedValue;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -55,12 +55,12 @@ public class ItemTier implements Tier {
     
     @SuppressWarnings("unchecked")
     @SafeVarargs
-    public static ItemTier createFromTags (int maxUses, float efficiency, float damage, int harvestLevel, int enchantability, Supplier<SetTag<Item>>... repairItems) {
+    public static ItemTier createFromTags (int maxUses, float efficiency, float damage, int harvestLevel, int enchantability, Supplier<Tag<Item>>... repairItems) {
         
-        return new ItemTier(maxUses, efficiency, damage, harvestLevel, enchantability, () -> RecipeUtils.ingredientFromTags(Stream.of(repairItems).map(Supplier::get).toArray(SetTag[]::new)));
+        return new ItemTier(maxUses, efficiency, damage, harvestLevel, enchantability, () -> RecipeUtils.ingredientFromTags(Stream.of(repairItems).map(Supplier::get).toArray(Tag[]::new)));
     }
     
-    public static ItemTier createFromTag (int maxUses, float efficiency, float damage, int harvestLevel, int enchantability, Supplier<SetTag<Item>> repairItems) {
+    public static ItemTier createFromTag (int maxUses, float efficiency, float damage, int harvestLevel, int enchantability, Supplier<Tag<Item>> repairItems) {
         
         return new ItemTier(maxUses, efficiency, damage, harvestLevel, enchantability, () -> Ingredient.of(repairItems.get()));
     }
@@ -74,7 +74,7 @@ public class ItemTier implements Tier {
     @SafeVarargs
     public static ItemTier createFromStack (int maxUses, float efficiency, float damage, int harvestLevel, int enchantability, Supplier<ItemStack>... repairItems) {
         
-        return new ItemTier(maxUses, efficiency, damage, harvestLevel, enchantability, () -> Ingredient.of(Stream.of(repairItems).map(Supplier::get)));
+        return new ItemTier(maxUses, efficiency, damage, harvestLevel, enchantability, () -> RecipeUtils.ingredientFromStacks(Stream.of(repairItems).map(Supplier::get)));
     }
     
     public ItemTier(int maxUses, float efficiency, float damage, int harvestLevel, int enchantability, Supplier<Ingredient> repairItems) {
