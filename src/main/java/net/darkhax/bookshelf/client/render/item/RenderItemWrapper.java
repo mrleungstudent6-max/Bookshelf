@@ -327,7 +327,12 @@ public class RenderItemWrapper extends RenderItem {
     @Override
     public void registerItem (Item item, int subType, String identifier) {
 
-        this.parent.registerItem(item, subType, identifier);
+        // The parent is null while the vanilla constructor runs. Depending on the version of
+        // Forge, the constructor may still register all items, which the parent already did.
+        if (this.parent != null) {
+
+            this.parent.registerItem(item, subType, identifier);
+        }
     }
 
     @Override
