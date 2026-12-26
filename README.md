@@ -86,6 +86,8 @@
 
 ## 1.21.1 新增功能
 
+[觀看介紹影片（1 分 07 秒，中英字幕，沒有聲音）](https://github.com/mrleungstudent6-max/Bookshelf/blob/jars/bookshelf-1.21.1-features.mp4)｜[下載影片](https://github.com/mrleungstudent6-max/Bookshelf/raw/jars/bookshelf-1.21.1-features.mp4)
+
 Forge、Fabric 和 NeoForge 的 21.1.115 都有以下功能：
 
 - 支援舊模組：仍在使用舊系統（`IContentProvider`）的模組可以和新模組一起用。原作由 21.1.76 起會令遊戲停止。
