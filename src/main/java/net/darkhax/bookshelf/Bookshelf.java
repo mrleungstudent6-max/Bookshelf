@@ -35,7 +35,9 @@ import net.darkhax.bookshelf.crafting.predicate.ItemPredicates;
 import net.darkhax.bookshelf.crafting.recipes.ShapedRecipeDamaging;
 import net.darkhax.bookshelf.crafting.recipes.ShapelessRecipeDamage;
 import net.darkhax.bookshelf.internal.command.ArgumentTypeHandOutput;
+import net.darkhax.bookshelf.internal.command.CommandDoctor;
 import net.darkhax.bookshelf.internal.command.CommandHand;
+import net.darkhax.bookshelf.internal.command.CommandLoot;
 import net.darkhax.bookshelf.internal.command.CommandLootChest;
 import net.darkhax.bookshelf.internal.command.CommandTranslate;
 import net.darkhax.bookshelf.loot.condition.CheckBiomeTag;
@@ -188,6 +190,8 @@ public final class Bookshelf implements ModInitializer {
         
         final LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("bookshelf");
         new CommandHand(root);
+        root.then(CommandDoctor.build());
+        root.then(CommandLoot.build());
         new CommandTranslate(root);
         new CommandLootChest(root);
         
