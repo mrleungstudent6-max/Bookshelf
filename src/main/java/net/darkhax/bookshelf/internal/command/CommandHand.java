@@ -52,6 +52,11 @@ public class CommandHand {
         
         context.getSource().sendSuccess(component, false);
         
+        if (type == OutputType.RECIPE && player.getMainHandItem().hasTag()) {
+            
+            context.getSource().sendSuccess(CommandText.color(CommandText.translate("commands.bookshelf.hand.recipe.nbt"), ChatFormatting.YELLOW), false);
+        }
+        
         return 0;
     }
     
@@ -63,7 +68,10 @@ public class CommandHand {
         ID(OutputType::getAsID),
         HOLDER(OutputType::getAsHolder),
         TAGS(OutputType::getTags),
-        FLUIDS(OutputType::getFluids);
+        FLUIDS(OutputType::getFluids),
+        GIVE(HandFormats::give),
+        RECIPE(HandFormats::recipe),
+        LOOT_TABLE(HandFormats::lootTable);
         
         private final Function<ItemStack, String> converter;
         
