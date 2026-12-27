@@ -1,5 +1,8 @@
 package net.darkhax.bookshelf.common.impl.command;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -14,7 +17,9 @@ import net.darkhax.bookshelf.common.impl.BookshelfMod;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -48,7 +53,65 @@ public enum HandCommand implements IEnumCommand {
         final StringJoiner joiner = new StringJoiner("\n");
         stack.tags().map(key -> key.location().toString()).sorted().forEach(joiner::add);
         return TextHelper.copyText(joiner.toString());
-    }));
+    })),
+
+    /**
+     * A command that gives the item with the same components and count.
+     */
+    GIVE((stack, level) -> {
+        final String item = serialize(stack, level);
+        return TextHelper.copyText("/give @s " + item + (stack.getCount() > 1 ? " " + stack.getCount() : ""));
+    }),
+
+    /**
+     * A recipe file that crafts the item. The ingredient is only an example and is meant to be replaced.
+     */
+    RECIPE((stack, level) -> {
+        final JsonArray ingredients = new JsonArray();
+        ingredients.add("minecraft:stick");
+        final JsonObject recipe = new JsonObject();
+        recipe.addProperty("type", "minecraft:crafting_shapeless");
+        recipe.addProperty("category", "misc");
+        recipe.add("ingredients", ingredients);
+        recipe.add("result", encodeJson(ItemStack.CODEC, stack, level));
+        return TextHelper.copyText(BookshelfMod.GSON_PRETTY.toJson(recipe));
+    }),
+
+    /**
+     * A loot table file that always generates the item with the same components and count.
+     */
+    LOOT_TABLE((stack, level) -> {
+        final JsonArray functions = new JsonArray();
+        if (stack.getCount() > 1) {
+            final JsonObject setCount = new JsonObject();
+            setCount.addProperty("function", "minecraft:set_count");
+            setCount.addProperty("count", stack.getCount());
+            functions.add(setCount);
+        }
+        if (!stack.getComponentsPatch().isEmpty()) {
+            final JsonObject setComponents = new JsonObject();
+            setComponents.addProperty("function", "minecraft:set_components");
+            setComponents.add("components", encodeJson(DataComponentPatch.CODEC, stack.getComponentsPatch(), level));
+            functions.add(setComponents);
+        }
+        final JsonObject entry = new JsonObject();
+        entry.addProperty("type", "minecraft:item");
+        entry.addProperty("name", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        if (!functions.isEmpty()) {
+            entry.add("functions", functions);
+        }
+        final JsonArray entries = new JsonArray();
+        entries.add(entry);
+        final JsonObject pool = new JsonObject();
+        pool.addProperty("rolls", 1);
+        pool.add("entries", entries);
+        final JsonArray pools = new JsonArray();
+        pools.add(pool);
+        final JsonObject table = new JsonObject();
+        table.addProperty("type", "minecraft:generic");
+        table.add("pools", pools);
+        return TextHelper.copyText(BookshelfMod.GSON_PRETTY.toJson(table));
+    });
 
     private final ItemFormat format;
 
@@ -70,12 +133,28 @@ public enum HandCommand implements IEnumCommand {
             return Component.translatable("commands.bookshelf.hand.error.not_air").withStyle(ChatFormatting.RED);
         }
         try {
-            return this.format.formatItem(stack, level);
+            return TextHelper.withHover(this.format.formatItem(stack, level), CommandText.translate("commands.bookshelf.copy"));
         }
         catch (Throwable e) {
             BookshelfMod.LOG.error("Encountered an error when formatting item as {}.", this.name(), e);
         }
         return Component.translatable("commands.bookshelf.hand.error.internal").withStyle(ChatFormatting.RED);
+    }
+
+    private static <T> JsonElement encodeJson(Codec<T> codec, T value, ServerLevel level) {
+        return codec.encodeStart(level.registryAccess().createSerializationContext(JsonOps.INSTANCE), value).getOrThrow();
+    }
+
+    /**
+     * Gets the item and all changes to its components in the format that is used by commands.
+     */
+    private static String serialize(ItemStack stack, ServerLevel level) {
+        final CompoundTag patch = (CompoundTag) DataComponentPatch.CODEC.encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), stack.getComponentsPatch()).getOrThrow();
+        final StringJoiner components = new StringJoiner(",", "[", "]").setEmptyValue("");
+        for (String key : patch.keySet()) {
+            components.add(key.startsWith("!") ? key : key + "=" + patch.get(key));
+        }
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()) + components.toString();
     }
 
     private static <T> ItemFormat json(Codec<T> codec, BiFunction<ItemStack, ServerLevel, T> mapper) {
