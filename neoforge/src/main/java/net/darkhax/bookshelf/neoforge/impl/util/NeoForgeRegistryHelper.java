@@ -24,9 +24,11 @@ import net.darkhax.bookshelf.common.impl.registry.adapter.PotPatternAdapter;
 import net.darkhax.bookshelf.common.impl.registry.adapter.RecipeTypeAdapter;
 import net.darkhax.bookshelf.common.impl.registry.adapter.SoundEventAdapter;
 import net.darkhax.bookshelf.common.impl.registry.adapter.VillagerTradeAdapter;
+import net.darkhax.bookshelf.common.mixin.access.client.AccessorItemBlockRenderTypes;
 import net.darkhax.bookshelf.neoforge.impl.data.NeoForgeIngredient;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.Registry;
@@ -153,8 +155,12 @@ public final class NeoForgeRegistryHelper {
     }
 
     private void bindBlockRenderTypes(FMLClientSetupEvent event) {
-        // NeoForge copies the vanilla map when the class is loaded, so later changes to that map have no effect.
-        event.enqueueWork(() -> this.content.defineBlockRenderTypes(new BlockRenderTypeAdapter(ItemBlockRenderTypes::setRenderLayer)));
+        // NeoForge copies the vanilla map when the class is loaded, so both maps have to be changed.
+        final Map<Block, RenderType> vanillaTypes = AccessorItemBlockRenderTypes.bookshelf$getBlockTypes();
+        event.enqueueWork(() -> this.content.defineBlockRenderTypes(new BlockRenderTypeAdapter((block, type) -> {
+            ItemBlockRenderTypes.setRenderLayer(block, type);
+            vanillaTypes.put(block, type);
+        })));
     }
 
     private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
