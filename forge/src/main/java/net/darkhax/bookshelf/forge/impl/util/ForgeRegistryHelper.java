@@ -27,6 +27,7 @@ import net.darkhax.bookshelf.common.impl.registry.adapter.VillagerTradeAdapter;
 import net.darkhax.bookshelf.common.mixin.access.client.AccessorItemBlockRenderTypes;
 import net.darkhax.bookshelf.forge.impl.data.ForgeIngredient;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
@@ -76,6 +77,7 @@ public final class ForgeRegistryHelper {
             this.content.definePackets(new PacketAdapter(this.context, Services.NETWORK::register));
             if (Services.PLATFORM.isPhysicalClient()) {
                 FMLClientSetupEvent.getBus(this.modBus).addListener(this::bindMenuScreens);
+                FMLClientSetupEvent.getBus(this.modBus).addListener(this::bindBlockRenderTypes);
                 EntityRenderersEvent.RegisterRenderers.BUS.addListener(this::registerRenderers);
             }
         }
@@ -87,10 +89,6 @@ public final class ForgeRegistryHelper {
     private void registerContent(RegisterEvent event) {
         event.register(Registries.BLOCK, helper -> {
             this.content.defineBlocks(new BlockRegistryAdapter(this.context, Registries.BLOCK, adapt(helper)));
-            if (Services.PLATFORM.isPhysicalClient()) {
-                final Map<Block, ChunkSectionLayer> blockRenderTypes = AccessorItemBlockRenderTypes.bookshelf$getBlockTypes();
-                this.content.defineBlockRenderTypes(new BlockRenderTypeAdapter(blockRenderTypes::put));
-            }
         });
         event.register(Registries.ITEM, helper -> {
             this.context.getPlaceableBlocks().forEach((blockRef, builder) -> helper.register(blockRef.key().location(), builder.apply(blockRef.value().get())));
@@ -150,6 +148,15 @@ public final class ForgeRegistryHelper {
             final MenuScreenAdapter adapter = new MenuScreenAdapter((type, factory) -> MenuScreens.register(type, (MenuScreens.ScreenConstructor) factory::create));
             this.content.defineMenuScreens(adapter);
         });
+    }
+
+    private void bindBlockRenderTypes(FMLClientSetupEvent event) {
+        // Forge copies the vanilla map when the class is loaded, so both maps have to be changed.
+        final Map<Block, ChunkSectionLayer> vanillaTypes = AccessorItemBlockRenderTypes.bookshelf$getBlockTypes();
+        event.enqueueWork(() -> this.content.defineBlockRenderTypes(new BlockRenderTypeAdapter((block, type) -> {
+            ItemBlockRenderTypes.setRenderLayer(block, type);
+            vanillaTypes.put(block, type);
+        })));
     }
 
     private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
