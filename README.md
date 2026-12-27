@@ -17,6 +17,15 @@ Library mods like Bookshelf allow many seemingly unrelated mods to share parts o
 - [New Item Predicates](https://github.com/Darkhax-Minecraft/Bookshelf/wiki/Data-Packs#item-predicates)
 - [Debug Commands](https://github.com/Darkhax-Minecraft/Bookshelf/wiki/Commands)
 
+## New commands
+These commands are not in the original version of Bookshelf.
+
+- `/bookshelf doctor` lists the mods that use Bookshelf and checks if they accept the installed version.
+- `/bookshelf loot <table>` lists the items of a loot table and the chance of getting them. It needs permission level 2.
+- `/bookshelf hand GIVE`, `RECIPE` and `LOOT_TABLE` turn the held item into a command, a recipe file, or a loot table file.
+  Recipes do not include NBT data, because the game does not support it.
+- Text for Traditional Chinese (Hong Kong) was added.
+
 ## Fabric Version
 This branch is a port of the Forge version for Minecraft 1.16.5 to Minecraft 1.14.4. It needs Fabric Loader 0.11.3 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) 0.28.5+1.14 or newer. The data pack features have the same names and options as the Forge version. The following things are different.
 
