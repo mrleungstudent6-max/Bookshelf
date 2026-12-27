@@ -1,5 +1,6 @@
 package net.darkhax.bookshelf.neoforge.impl.util;
 
+import net.darkhax.bookshelf.common.api.ModDependent;
 import net.darkhax.bookshelf.common.api.ModEntry;
 import net.darkhax.bookshelf.common.api.PhysicalSide;
 import net.darkhax.bookshelf.common.api.function.CachedSupplier;
@@ -8,8 +9,13 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforgespi.language.IModInfo;
+import org.apache.maven.artifact.versioning.ArtifactVersion;
+import org.apache.maven.artifact.versioning.VersionRange;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -61,5 +67,19 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public String getName() {
         return "NeoForge";
+    }
+
+    @Override
+    public List<ModDependent> getDependents(String modId) {
+        final ArtifactVersion version = ModList.get().getModContainerById(modId).orElseThrow().getModInfo().getVersion();
+        final List<ModDependent> dependents = new ArrayList<>();
+        for (IModInfo mod : ModList.get().getMods()) {
+            mod.getDependencies().stream().filter(dep -> dep.getModId().equals(modId)).findFirst().ifPresent(dep -> {
+                final VersionRange range = dep.getVersionRange();
+                final boolean anyVersion = !range.hasRestrictions() || range.equals(IModInfo.UNBOUNDED);
+                dependents.add(new ModDependent(new ModEntry(mod.getModId(), mod.getDisplayName(), mod.getDescription(), mod.getVersion().toString()), anyVersion ? "" : range.toString(), dep.getType() == IModInfo.DependencyType.REQUIRED, anyVersion || range.containsVersion(version)));
+            });
+        }
+        return dependents;
     }
 }
