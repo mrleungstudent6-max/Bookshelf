@@ -54,3 +54,11 @@ dependencies {
 [![](https://assets.blamejared.com/nodecraft/darkhax.jpg)](https://nodecraft.com/r/darkhax)    
 Bookshelf is sponsored by Nodecraft. Use code **[DARKHAX](https://nodecraft.com/r/darkhax)** for 30% of your first month of service!
 <!-- sponsor-end -->
+
+## Changes on this branch
+
+- **`/bookshelf doctor`** lists the mods that use Bookshelf and the versions they accept.
+- **`/bookshelf loot <table>`** lists what a loot table can generate and the chance of each item. The chances do not include luck, enchantments, or changes made by the code of other mods.
+- **`/bookshelf hand give|recipe|loot_table`** creates a give command, a recipe file, or a loot table file from the held item. Click the text to copy it.
+- **Traditional Chinese** translations for Taiwan and Hong Kong.
+- Fixed `ContentProvider#defineBlockRenderTypes` having no effect on NeoForge and Forge.

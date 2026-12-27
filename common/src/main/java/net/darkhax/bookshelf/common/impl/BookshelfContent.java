@@ -14,9 +14,11 @@ import net.darkhax.bookshelf.common.api.registry.adapters.GenericRegistryAdapter
 import net.darkhax.bookshelf.common.api.service.Services;
 import net.darkhax.bookshelf.common.impl.command.BlockTagToItemTagCommand;
 import net.darkhax.bookshelf.common.impl.command.DebugCommands;
+import net.darkhax.bookshelf.common.impl.command.DoctorCommand;
 import net.darkhax.bookshelf.common.impl.command.EnchantCommand;
 import net.darkhax.bookshelf.common.impl.command.FontCommand;
 import net.darkhax.bookshelf.common.impl.command.HandCommand;
+import net.darkhax.bookshelf.common.impl.command.LootCommand;
 import net.darkhax.bookshelf.common.impl.command.RenameCommand;
 import net.darkhax.bookshelf.common.impl.command.StructureCommand;
 import net.darkhax.bookshelf.common.impl.command.TranslateCommand;
@@ -67,6 +69,8 @@ public class BookshelfContent implements ContentProvider {
         root.then(TranslateCommand.build(context));
         root.then(BlockTagToItemTagCommand.build(context));
         root.then(StructureCommand.build());
+        root.then(DoctorCommand.build());
+        root.then(LootCommand.build());
         if (Services.PLATFORM.isDevelopmentEnvironment() && Services.PLATFORM.isPhysicalClient() && selection == Commands.CommandSelection.INTEGRATED) {
             root.then(DebugCommands.build(context));
         }
