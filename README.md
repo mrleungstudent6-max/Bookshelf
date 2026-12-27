@@ -27,6 +27,14 @@ dependencies {
 }
 ```
 
+## New commands
+These commands are not in the original version of Bookshelf.
+
+- `/bookshelf doctor` lists the mods that use Bookshelf and checks if they accept the installed version.
+- `/bookshelf loot <table>` lists the items of a loot table and the chance of getting them. It needs permission level 2.
+- `/bookshelf hand GIVE`, `RECIPE` and `LOOT_TABLE` turn the held item into a command, a recipe file, or a loot table file.
+- Text for Traditional Chinese (Hong Kong) was added.
+
 Credits
 =======
 [ChickenBones](https://twitter.com/ChickenBones2)  
