@@ -61,4 +61,4 @@ Bookshelf is sponsored by Nodecraft. Use code **[DARKHAX](https://nodecraft.com/
 - **`/bookshelf loot <table>`** lists what a loot table can generate and the chance of each item. The chances do not include luck, enchantments, or changes made by the code of other mods.
 - **`/bookshelf hand give|recipe|loot_table`** creates a give command, a recipe file, or a loot table file from the held item. Click the text to copy it.
 - **Traditional Chinese** translations for Taiwan and Hong Kong.
-- Fixed `ContentProvider#defineBlockRenderTypes` having no effect on NeoForge.
+- Fixed `ContentProvider#defineBlockRenderTypes` having no effect on NeoForge and Forge.
