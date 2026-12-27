@@ -1,10 +1,12 @@
 package net.darkhax.bookshelf.common.api.util;
 
+import net.darkhax.bookshelf.common.api.ModDependent;
 import net.darkhax.bookshelf.common.api.ModEntry;
 import net.darkhax.bookshelf.common.api.PhysicalSide;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -111,4 +113,14 @@ public interface IPlatformHelper {
      * @return The name of the platform.
      */
     String getName();
+
+    /**
+     * Gets the mods that depend on another mod.
+     *
+     * @param modId The ID of the mod that others depend on.
+     * @return The mods that depend on it. Each mod is only included once.
+     */
+    default List<ModDependent> getDependents(String modId) {
+        return List.of();
+    }
 }

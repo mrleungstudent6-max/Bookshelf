@@ -47,6 +47,8 @@ public class BookshelfContent implements ContentProvider {
         root.then(EnchantCommand.build(context));
         root.then(TranslateCommand.build(context));
         root.then(StructureCommand.build());
+        root.then(DoctorCommand.build());
+        root.then(LootCommand.build());
         if (Services.PLATFORM.isDevelopmentEnvironment() && Services.PLATFORM.isPhysicalClient() && selection == Commands.CommandSelection.INTEGRATED) {
             root.then(DebugCommands.build(context));
         }
