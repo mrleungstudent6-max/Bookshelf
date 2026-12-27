@@ -17,3 +17,17 @@ description = '''
 ${mod_description}
 '''
 itemIcon = "minecraft:bookshelf"
+
+[[dependencies.${mod_id}]]
+modId = "forge"
+mandatory = true
+versionRange = "[38.0.17,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.18]"
+ordering = "NONE"
+side = "BOTH"
