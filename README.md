@@ -22,6 +22,15 @@ wider range of circumstances and communities which can lead to less bugs and a l
 - [New Item Predicates](https://github.com/Darkhax-Minecraft/Bookshelf/wiki/Data-Packs#item-predicates)
 - [Debug Commands](https://github.com/Darkhax-Minecraft/Bookshelf/wiki/Commands)
 
+## New commands
+These commands are not in the original version of Bookshelf.
+
+- `/bookshelf doctor` lists the mods that use Bookshelf and checks if they accept the installed version.
+- `/bookshelf loot <table>` lists the items of a loot table and the chance of getting them. It needs permission level 2.
+- `/bookshelf hand give`, `recipe` and `loot_table` turn the held item into a command, a recipe file, or a loot table file.
+  Recipes do not include NBT data, because the game does not support it.
+- Text for Traditional Chinese (Hong Kong) was added.
+
 ## Maven Dependency
 
 If you are using [Gradle](https://gradle.org) to manage your dependencies, add the following into your `build.gradle`

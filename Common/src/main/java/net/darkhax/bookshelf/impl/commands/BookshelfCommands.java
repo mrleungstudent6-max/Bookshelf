@@ -12,7 +12,10 @@ public class BookshelfCommands implements ICommandBuilder {
     public void build(CommandDispatcher<CommandSourceStack> dispatcher, boolean isDedicated) {
 
         final LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("bookshelf");
+        root.then(CommandDoctor.build());
         root.then(CommandFont.build());
+        root.then(CommandHand.build());
+        root.then(CommandLoot.build());
 
         dispatcher.register(root);
     }
