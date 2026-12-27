@@ -1,5 +1,6 @@
 package net.darkhax.bookshelf.fabric.impl.util;
 
+import net.darkhax.bookshelf.common.api.ModDependent;
 import net.darkhax.bookshelf.common.api.ModEntry;
 import net.darkhax.bookshelf.common.api.PhysicalSide;
 import net.darkhax.bookshelf.common.api.function.CachedSupplier;
@@ -7,9 +8,15 @@ import net.darkhax.bookshelf.common.api.util.IPlatformHelper;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.impl.gametest.FabricGameTestHelper;
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
+import net.fabricmc.loader.api.Version;
+import net.fabricmc.loader.api.metadata.ModDependency;
 import net.fabricmc.loader.api.metadata.ModMetadata;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -64,5 +71,19 @@ public class FabricPlatformHelper implements IPlatformHelper {
     @Override
     public String getName() {
         return "Fabric";
+    }
+
+    @Override
+    public List<ModDependent> getDependents(String modId) {
+        final Version version = FabricLoader.getInstance().getModContainer(modId).orElseThrow().getMetadata().getVersion();
+        final List<ModDependent> dependents = new ArrayList<>();
+        for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
+            final ModMetadata meta = mod.getMetadata();
+            meta.getDependencies().stream().filter(dep -> dep.getModId().equals(modId) && dep.getKind().isPositive()).min(Comparator.comparing(ModDependency::getKind)).ifPresent(dep -> {
+                final String range = dep.getVersionRequirements().stream().map(Object::toString).collect(Collectors.joining(" || "));
+                dependents.add(new ModDependent(new ModEntry(meta.getId(), meta.getName(), meta.getDescription(), meta.getVersion().getFriendlyString()), range.equals("*") ? "" : range, dep.getKind() == ModDependency.Kind.DEPENDS, dep.matches(version)));
+            });
+        }
+        return dependents;
     }
 }
