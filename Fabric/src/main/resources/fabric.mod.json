@@ -20,6 +20,9 @@
   "license": "${mod_license}",
   "environment": "*",
   "entrypoints": {
+    "main": [
+      "net.darkhax.bookshelf.BookshelfFabric"
+    ],
     "client": [
       "net.darkhax.bookshelf.BookshelfFabricClient"
     ],

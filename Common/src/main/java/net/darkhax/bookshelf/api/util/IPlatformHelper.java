@@ -1,9 +1,11 @@
 package net.darkhax.bookshelf.api.util;
 
+import net.darkhax.bookshelf.api.ModDependent;
 import net.darkhax.bookshelf.api.PhysicalSide;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.List;
 
 /**
  * The PlatformHelper provides useful context and information about the platform the game is running on.
@@ -75,4 +77,27 @@ public interface IPlatformHelper {
 
         return this.getPhysicalSide().isClient();
     }
+
+    /**
+     * Gets the name of the platform.
+     *
+     * @return The name of the platform.
+     */
+    String getPlatformName();
+
+    /**
+     * Gets the version of a loaded mod.
+     *
+     * @param modId The ID of the mod.
+     * @return The version of the mod, or a question mark if it is not loaded.
+     */
+    String getModVersion(String modId);
+
+    /**
+     * Gets the mods that depend on a mod.
+     *
+     * @param modId The ID of the mod that others depend on.
+     * @return The mods that depend on it.
+     */
+    List<ModDependent> getDependents(String modId);
 }
