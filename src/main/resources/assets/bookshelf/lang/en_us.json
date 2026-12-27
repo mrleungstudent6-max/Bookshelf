@@ -36,5 +36,27 @@
 
     "_comment": "Commands",
     "commands.bookshelf.loot_tables": "Found %d missing loot tables for %s.",
-    "commands.bookshelf.loot_tables.wildcard": "Found %d missing loot tables for all mods."
+    "commands.bookshelf.loot_tables.wildcard": "Found %d missing loot tables for all mods.",
+
+    "commands.bookshelf.copy": "Click to copy",
+    "commands.bookshelf.doctor.title": "Bookshelf %s (%s, Minecraft %s)",
+    "commands.bookshelf.doctor.dependents": "Mods that use Bookshelf: %s",
+    "commands.bookshelf.doctor.entry": "%s %s - needs %s",
+    "commands.bookshelf.doctor.any_version": "any version",
+    "commands.bookshelf.doctor.incompatible": "(not compatible)",
+    "commands.bookshelf.doctor.optional": "(optional)",
+    "commands.bookshelf.doctor.healthy": "No problems were found.",
+    "commands.bookshelf.doctor.problems": "Problems found: %s",
+    "commands.bookshelf.hand.error.not_air": "Item must not be empty or air!",
+    "commands.bookshelf.loot.title": "Loot table %s",
+    "commands.bookshelf.loot.pool": "Pool %s - rolls: %s",
+    "commands.bookshelf.loot.varies": "varies",
+    "commands.bookshelf.loot.table": "Loot table %s",
+    "commands.bookshelf.loot.no_items": "No items",
+    "commands.bookshelf.loot.empty": "This loot table is empty.",
+    "commands.bookshelf.loot.more": "  ... and %s more",
+    "commands.bookshelf.loot.conditions": "Conditions:",
+    "commands.bookshelf.loot.conditions.note": "* Depends on conditions. Hover over it to see them.",
+    "commands.bookshelf.loot.error.unknown": "There is no loot table named '%s'.",
+    "commands.bookshelf.hand.recipe.nbt": "Note: Recipes in this version of the game can not add NBT data to the result, so it was left out."
 }
