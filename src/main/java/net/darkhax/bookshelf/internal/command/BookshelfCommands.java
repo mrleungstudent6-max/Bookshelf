@@ -17,6 +17,8 @@ public class BookshelfCommands {
         
         final LiteralArgumentBuilder<CommandSource> root = Commands.literal("bookshelf");
         new CommandHand(root);
+        root.then(CommandDoctor.build());
+        root.then(CommandLoot.build());
         registry.registerCommand(root);
     }
 }

@@ -52,7 +52,10 @@ public class CommandHand {
         STRING(OutputType::getAsString),
         JSON(OutputType::getAsJson),
         ID(OutputType::getAsID),
-        HOLDER(OutputType::getAsHolder);
+        HOLDER(OutputType::getAsHolder),
+        GIVE(HandFormats::give),
+        RECIPE(HandFormats::recipe),
+        LOOT_TABLE(HandFormats::lootTable);
         
         private final Function<ItemStack, String> converter;
         

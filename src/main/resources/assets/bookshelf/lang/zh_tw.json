@@ -32,5 +32,26 @@
     "time.bookshelf.day.wednesday": "星期三",
     "time.bookshelf.day.thursday": "星期四",
     "time.bookshelf.day.friday": "星期五",
-    "time.bookshelf.day.saturday": "星期六"
+    "time.bookshelf.day.saturday": "星期六",
+
+    "commands.bookshelf.copy": "點擊以複製",
+    "commands.bookshelf.doctor.title": "Bookshelf %s（%s，Minecraft %s）",
+    "commands.bookshelf.doctor.dependents": "使用 Bookshelf 的模組：%s 個",
+    "commands.bookshelf.doctor.entry": "%s %s － 需要 %s",
+    "commands.bookshelf.doctor.any_version": "任何版本",
+    "commands.bookshelf.doctor.incompatible": "（不相容）",
+    "commands.bookshelf.doctor.optional": "（選用）",
+    "commands.bookshelf.doctor.healthy": "沒有發現問題。",
+    "commands.bookshelf.doctor.problems": "發現問題：%s 個",
+    "commands.bookshelf.hand.error.not_air": "物品不能是空的或空氣！",
+    "commands.bookshelf.loot.title": "戰利品表 %s",
+    "commands.bookshelf.loot.pool": "第 %s 組 － 抽取次數：%s",
+    "commands.bookshelf.loot.varies": "不定",
+    "commands.bookshelf.loot.table": "戰利品表 %s",
+    "commands.bookshelf.loot.no_items": "沒有物品",
+    "commands.bookshelf.loot.empty": "這個戰利品表是空的。",
+    "commands.bookshelf.loot.more": "  ……還有 %s 項",
+    "commands.bookshelf.loot.conditions": "條件：",
+    "commands.bookshelf.loot.conditions.note": "* 受條件影響，將游標移到上面可查看。",
+    "commands.bookshelf.loot.error.unknown": "找不到名為「%s」的戰利品表。"
 }
